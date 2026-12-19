@@ -1,0 +1,17 @@
+[Unit]
+Description=AquaCheck, dashboard kondisi air irigasi (data Indonesia, Streamlit port 8501)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/pa-ml-id
+ExecStart=/home/ubuntu/pa-ml/venv/bin/streamlit run app.py --server.port 8501 --server.address 127.0.0.1 --server.headless true --server.enableCORS false --server.enableXsrfProtection false --browser.gatherUsageStats false
+Restart=always
+RestartSec=5
+StandardOutput=append:/home/ubuntu/pa-ml-id/streamlit.log
+StandardError=append:/home/ubuntu/pa-ml-id/streamlit.log
+
+[Install]
+WantedBy=multi-user.target

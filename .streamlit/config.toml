@@ -1,0 +1,16 @@
+[theme]
+# Warna tema mengikuti DESIGN.md. Tanpa ini Streamlit memakai aksen merah
+# bawaannya, yang bertabrakan dengan palet biru air.
+primaryColor = "#146C94"
+backgroundColor = "#F7FBFD"
+secondaryBackgroundColor = "#EDF7FB"
+textColor = "#0F2A3D"
+font = "sans serif"
+
+[server]
+headless = true
+enableCORS = false
+enableXsrfProtection = false
+
+[browser]
+gatherUsageStats = false

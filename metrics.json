@@ -1,0 +1,1523 @@
+{
+ "kualitas_data": {
+  "baris_mentah": 1090,
+  "baris_terpakai": 1085,
+  "duplikat_baris": 0,
+  "kosong_per_kolom": {
+   "Unnamed: 0": 0,
+   "sno": 0,
+   "district": 0,
+   "mandal": 0,
+   "village": 0,
+   "temp_id": 0,
+   "long_gis": 0,
+   "lat_gis": 0,
+   "gwl": 27,
+   "season": 0,
+   "pH": 0,
+   "E.C": 0,
+   "TDS": 1,
+   "CO3": 1,
+   "HCO3": 1,
+   "Cl": 1,
+   "F": 1,
+   "NO3": 1,
+   "SO4": 1,
+   "Na": 1,
+   "K": 1,
+   "Ca": 1,
+   "Mg": 1,
+   "T.H": 1,
+   "SAR": 1,
+   "Classification": 1,
+   "RSC  meq  / L": 1,
+   "Classification.1": 1
+  }
+ },
+ "dataset": {
+  "nama": "Telangana Ground Water Quality (air tanah pra-monsun 2018-2020, klasifikasi USDA/USSL)",
+  "sumber": "https://www.kaggle.com/datasets/sadiyazubair/telangana-ground-water-classification",
+  "berkas": "water_data 1.xlsx -> data/kualitas_air_telangana_final.csv",
+  "lisensi": "CC0 Public Domain",
+  "periode": [
+   "2018",
+   "2019",
+   "2020"
+  ],
+  "asal_air": "Air tanah (groundwater) Telangana, India (bukan air sungai Indonesia)",
+  "jumlah_data_mentah": 1090,
+  "jumlah_data_terpakai": 1085,
+  "jumlah_fitur": 12,
+  "ringkas": {
+   "n_baris": 1085,
+   "sebaran_target": {
+    "suitable": 238,
+    "moderately_suitable": 742,
+    "unsuitable": 105
+   },
+   "sebaran_kelas_cxsy": {
+    "C3S1": 706,
+    "C2S1": 229,
+    "C4S1": 51,
+    "C4S2": 36,
+    "C3S2": 32,
+    "C1S1": 9,
+    "C4S4": 9,
+    "C4S3": 8,
+    "C3S3": 4,
+    "C3S4": 1
+   },
+   "median": {
+    "pH": 8.06,
+    "E.C": 1123.0,
+    "TDS": 716.8,
+    "SAR": 2.209,
+    "Na": 94.0,
+    "Ca": 56.0,
+    "Mg": 43.758,
+    "K": 3.3,
+    "Cl": 150.0,
+    "HCO3": 242.104,
+    "CO3": 0.0,
+    "SO4": 23.0
+   },
+   "min": {
+    "pH": 6.66,
+    "E.C": 102.0,
+    "TDS": 65.28,
+    "SAR": 0.232,
+    "Na": 6.0,
+    "Ca": 8.0,
+    "Mg": 4.862,
+    "K": 0.18,
+    "Cl": 10.0,
+    "HCO3": 10.132,
+    "CO3": 0.0,
+    "SO4": 3.0
+   },
+   "max": {
+    "pH": 10.59,
+    "E.C": 5560.0,
+    "TDS": 3558.4,
+    "SAR": 31.08,
+    "Na": 733.411,
+    "Ca": 496.0,
+    "Mg": 252.824,
+    "K": 224.2,
+    "Cl": 1610.0,
+    "HCO3": 1017.159,
+    "CO3": 200.0,
+    "SO4": 527.0
+   },
+   "p05": {
+    "pH": 7.36,
+    "E.C": 429.2,
+    "TDS": 274.688,
+    "SAR": 0.677,
+    "Na": 25.518,
+    "Ca": 16.0,
+    "Mg": 9.724,
+    "K": 1.0,
+    "Cl": 30.0,
+    "HCO3": 90.0,
+    "CO3": 0.0,
+    "SO4": 8.0
+   },
+   "p95": {
+    "pH": 8.77,
+    "E.C": 2589.0,
+    "TDS": 1656.96,
+    "SAR": 7.316,
+    "Na": 323.201,
+    "Ca": 160.0,
+    "Mg": 116.688,
+    "K": 28.644,
+    "Cl": 538.0,
+    "HCO3": 477.995,
+    "CO3": 60.0,
+    "SO4": 132.0
+   }
+  }
+ },
+ "target": {
+  "definisi": "pengelompokan buatan kelompok menjadi tiga tingkat dari kelas USSL CxSy bawaan dataset: Suitable, Moderately Suitable, Unsuitable",
+  "catatan_asal_target": "Bukan label asli dataset; diturunkan oleh kelompok dari kolom Classification (CxSy) lewat fungsi tingkat() di src/data.py.",
+  "aturan": "Suitable = C1/C2 dengan S1/S2; Unsuitable = C4 atau S4 atau C3S4; sisanya Moderately Suitable",
+  "sebaran": {
+   "suitable": 238,
+   "moderately_suitable": 742,
+   "unsuitable": 105
+  }
+ },
+ "aturan_seleksi": {
+  "metode": "5-fold StratifiedKFold Cross-Validation pada data latih (868 sampel), tanpa data uji.",
+  "kriteria_urut": [
+   "cv_recall_unsuitable",
+   "cv_macro_f1",
+   "cv_precision_unsuitable",
+   "cv_accuracy",
+   "kesederhanaan_model (logistic_regression=3, random_forest=2, gradient_boosting=1)"
+  ],
+  "kandidat_dikecualikan": [
+   "baseline_mayoritas"
+  ]
+ },
+ "catatan_konfigurasi_kandidat": {
+  "baseline_mayoritas": "DummyClassifier(strategy='most_frequent'), tanpa class_weight; baseline pembanding (tidak ikut seleksi deploy).",
+  "logistic_regression": "SimpleImputer(median) + StandardScaler + LogisticRegression(max_iter=5000, class_weight='balanced', random_state=42).",
+  "random_forest": "SimpleImputer(median) + RandomForestClassifier(n_estimators=500, min_samples_leaf=2, class_weight='balanced_subsample', random_state=42).",
+  "gradient_boosting": "SimpleImputer(median) + HistGradientBoostingClassifier(max_iter=300, learning_rate=0.08, random_state=42); tanpa pembobotan kelas (berbeda dari LR dan RF yang memakai class_weight)."
+ },
+ "pemeriksaan_leakage": {
+  "kolom_label_dikecualikan": [
+   "Classification",
+   "Classification.1",
+   "Classification_RSC",
+   "RSC  meq  / L",
+   "RSC_meq_L",
+   "T.H",
+   "season",
+   "tahun",
+   "target"
+  ],
+  "fitur_training_sama_dengan_website": true,
+  "preprocessing_dalam_pipeline": true,
+  "pemisahan_data": "Stratified 80/20 sebelum preprocessing (868 latih, 217 uji); data uji hanya dipakai untuk evaluasi akhir.",
+  "catatan_leakage_domain": "Label CxSy dataset diturunkan dari E.C dan SAR, sehingga pada E1 model mereproduksi aturan standar; E2 membuang E.C dan SAR untuk mengukur kontribusi parameter lain (TDS dan ion Na/Ca/Mg)."
+ },
+ "E1_semua_fitur": {
+  "fitur": [
+   "pH",
+   "E.C",
+   "TDS",
+   "SAR",
+   "Na",
+   "Ca",
+   "Mg",
+   "K",
+   "Cl",
+   "HCO3",
+   "CO3",
+   "SO4"
+  ],
+  "hasil": [
+   {
+    "model": "baseline_mayoritas",
+    "cv_accuracy": 0.6843,
+    "cv_macro_f1": 0.2709,
+    "cv_recall_unsuitable": 0.0,
+    "cv_precision_unsuitable": 0.0,
+    "cv_per_kelas": {
+     "suitable": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 190
+     },
+     "moderately_suitable": {
+      "precision": 0.6843,
+      "recall": 1.0,
+      "f1": 0.8126,
+      "support": 594
+     },
+     "unsuitable": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 84
+     }
+    },
+    "cv_confusion": [
+     [
+      0,
+      190,
+      0
+     ],
+     [
+      0,
+      594,
+      0
+     ],
+     [
+      0,
+      84,
+      0
+     ]
+    ],
+    "test_accuracy": 0.682,
+    "test_macro_f1": 0.2703,
+    "test_recall_unsuitable": 0.0,
+    "test_precision_unsuitable": 0.0,
+    "per_kelas": {
+     "suitable": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 48
+     },
+     "moderately_suitable": {
+      "precision": 0.682,
+      "recall": 1.0,
+      "f1": 0.811,
+      "support": 148
+     },
+     "unsuitable": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 21
+     }
+    },
+    "confusion": [
+     [
+      0,
+      48,
+      0
+     ],
+     [
+      0,
+      148,
+      0
+     ],
+     [
+      0,
+      21,
+      0
+     ]
+    ],
+    "n_latih": 868,
+    "n_uji": 217,
+    "n_unsuitable_uji": 21,
+    "n_salah": 69,
+    "contoh_salah": [
+     {
+      "pH": 8.6,
+      "E.C": 668.0,
+      "TDS": 427.5,
+      "SAR": 1.5,
+      "Na": 48.0,
+      "Ca": 40.0,
+      "Mg": 24.3,
+      "K": 22.1,
+      "Cl": 60.0,
+      "HCO3": 210.0,
+      "CO3": 20.0,
+      "SO4": 10.0,
+      "sebenarnya": "suitable",
+      "prediksi": "moderately_suitable"
+     },
+     {
+      "pH": 8.2,
+      "E.C": 721.0,
+      "TDS": 461.4,
+      "SAR": 0.9,
+      "Na": 34.0,
+      "Ca": 16.0,
+      "Mg": 58.3,
+      "K": 1.0,
+      "Cl": 100.0,
+      "HCO3": 140.0,
+      "CO3": 0.0,
+      "SO4": 54.0,
+      "sebenarnya": "suitable",
+      "prediksi": "moderately_suitable"
+     },
+     {
+      "pH": 8.0,
+      "E.C": 2580.0,
+      "TDS": 1651.2,
+      "SAR": 4.7,
+      "Na": 284.1,
+      "Ca": 176.0,
+      "Mg": 58.3,
+      "K": 4.2,
+      "Cl": 450.0,
+      "HCO3": 461.9,
+      "CO3": 0.0,
+      "SO4": 50.0,
+      "sebenarnya": "unsuitable",
+      "prediksi": "moderately_suitable"
+     },
+     {
+      "pH": 8.2,
+      "E.C": 3260.0,
+      "TDS": 2086.4,
+      "SAR": 6.5,
+      "Na": 409.5,
+      "Ca": 80.0,
+      "Mg": 131.3,
+      "K": 12.7,
+      "Cl": 550.0,
+      "HCO3": 553.2,
+      "CO3": 0.0,
+      "SO4": 176.0,
+      "sebenarnya": "unsuitable",
+      "prediksi": "moderately_suitable"
+     },
+     {
+      "pH": 7.6,
+      "E.C": 2270.0,
+      "TDS": 1452.8,
+      "SAR": 2.8,
+      "Na": 174.0,
+      "Ca": 168.0,
+      "Mg": 72.9,
+      "K": 3.2,
+      "Cl": 330.0,
+      "HCO3": 340.0,
+      "CO3": 0.0,
+      "SO4": 34.0,
+      "sebenarnya": "unsuitable",
+      "prediksi": "moderately_suitable"
+     },
+     {
+      "pH": 8.5,
+      "E.C": 382.0,
+      "TDS": 244.5,
+      "SAR": 0.4,
+      "Na": 12.0,
+      "Ca": 40.0,
+      "Mg": 19.4,
+      "K": 0.2,
+      "Cl": 30.0,
+      "HCO3": 80.0,
+      "CO3": 50.0,
+      "SO4": 3.8,
+      "sebenarnya": "suitable",
+      "prediksi": "moderately_suitable"
+     }
+    ]
+   },
+   {
+    "model": "logistic_regression",
+    "cv_accuracy": 0.947,
+    "cv_macro_f1": 0.9231,
+    "cv_recall_unsuitable": 0.9643,
+    "cv_precision_unsuitable": 0.7714,
+    "cv_per_kelas": {
+     "suitable": {
+      "precision": 0.913,
+      "recall": 0.9947,
+      "f1": 0.9521,
+      "support": 190
+     },
+     "moderately_suitable": {
+      "precision": 0.9928,
+      "recall": 0.9293,
+      "f1": 0.96,
+      "support": 594
+     },
+     "unsuitable": {
+      "precision": 0.7714,
+      "recall": 0.9643,
+      "f1": 0.8571,
+      "support": 84
+     }
+    },
+    "cv_confusion": [
+     [
+      189,
+      1,
+      0
+     ],
+     [
+      18,
+      552,
+      24
+     ],
+     [
+      0,
+      3,
+      81
+     ]
+    ],
+    "test_accuracy": 0.9124,
+    "test_macro_f1": 0.8869,
+    "test_recall_unsuitable": 1.0,
+    "test_precision_unsuitable": 0.7,
+    "per_kelas": {
+     "suitable": {
+      "precision": 0.8276,
+      "recall": 1.0,
+      "f1": 0.9057,
+      "support": 48
+     },
+     "moderately_suitable": {
+      "precision": 1.0,
+      "recall": 0.8716,
+      "f1": 0.9314,
+      "support": 148
+     },
+     "unsuitable": {
+      "precision": 0.7,
+      "recall": 1.0,
+      "f1": 0.8235,
+      "support": 21
+     }
+    },
+    "confusion": [
+     [
+      48,
+      0,
+      0
+     ],
+     [
+      10,
+      129,
+      9
+     ],
+     [
+      0,
+      0,
+      21
+     ]
+    ],
+    "n_latih": 868,
+    "n_uji": 217,
+    "n_unsuitable_uji": 21,
+    "n_salah": 19,
+    "contoh_salah": [
+     {
+      "pH": 8.9,
+      "E.C": 2160.0,
+      "TDS": 1382.4,
+      "SAR": 14.7,
+      "Na": 427.5,
+      "Ca": 32.0,
+      "Mg": 19.4,
+      "K": 1.2,
+      "Cl": 150.0,
+      "HCO3": 451.4,
+      "CO3": 120.0,
+      "SO4": 124.0,
+      "sebenarnya": "moderately_suitable",
+      "prediksi": "unsuitable"
+     },
+     {
+      "pH": 8.3,
+      "E.C": 761.0,
+      "TDS": 487.0,
+      "SAR": 2.3,
+      "Na": 77.0,
+      "Ca": 40.0,
+      "Mg": 29.2,
+      "K": 2.0,
+      "Cl": 60.0,
+      "HCO3": 260.0,
+      "CO3": 0.0,
+      "SO4": 22.0,
+      "sebenarnya": "moderately_suitable",
+      "prediksi": "suitable"
+     },
+     {
+      "pH": 8.3,
+      "E.C": 797.0,
+      "TDS": 510.1,
+      "SAR": 2.9,
+      "Na": 95.0,
+      "Ca": 40.0,
+      "Mg": 24.3,
+      "K": 10.0,
+      "Cl": 80.0,
+      "HCO3": 150.0,
+      "CO3": 20.0,
+      "SO4": 62.0,
+      "sebenarnya": "moderately_suitable",
+      "prediksi": "suitable"
+     },
+     {
+      "pH": 8.0,
+      "E.C": 2210.0,
+      "TDS": 1414.4,
+      "SAR": 4.6,
+      "Na": 251.8,
+      "Ca": 64.0,
+      "Mg": 97.2,
+      "K": 6.9,
+      "Cl": 460.0,
+      "HCO3": 369.4,
+      "CO3": 0.0,
+      "SO4": 49.0,
+      "sebenarnya": "moderately_suitable",
+      "prediksi": "unsuitable"
+     },
+     {
+      "pH": 8.3,
+      "E.C": 750.0,
+      "TDS": 480.0,
+      "SAR": 0.9,
+      "Na": 35.1,
+      "Ca": 56.0,
+      "Mg": 38.9,
+      "K": 2.0,
+      "Cl": 30.0,
+      "HCO3": 155.0,
+      "CO3": 40.0,
+      "SO4": 7.0,
+      "sebenarnya": "moderately_suitable",
+      "prediksi": "suitable"
+     },
+     {
+      "pH": 8.3,
+      "E.C": 753.0,
+      "TDS": 481.9,
+      "SAR": 2.4,
+      "Na": 78.0,
+      "Ca": 32.0,
+      "Mg": 29.2,
+      "K": 3.0,
+      "Cl": 70.0,
+      "HCO3": 230.0,
+      "CO3": 0.0,
+      "SO4": 12.2,
+      "sebenarnya": "moderately_suitable",
+      "prediksi": "suitable"
+     }
+    ]
+   },
+   {
+    "model": "random_forest",
+    "cv_accuracy": 0.9919,
+    "cv_macro_f1": 0.9874,
+    "cv_recall_unsuitable": 0.9643,
+    "cv_precision_unsuitable": 0.9878,
+    "cv_per_kelas": {
+     "suitable": {
+      "precision": 0.9895,
+      "recall": 0.9947,
+      "f1": 0.9921,
+      "support": 190
+     },
+     "moderately_suitable": {
+      "precision": 0.9933,
+      "recall": 0.9949,
+      "f1": 0.9941,
+      "support": 594
+     },
+     "unsuitable": {
+      "precision": 0.9878,
+      "recall": 0.9643,
+      "f1": 0.9759,
+      "support": 84
+     }
+    },
+    "cv_confusion": [
+     [
+      189,
+      1,
+      0
+     ],
+     [
+      2,
+      591,
+      1
+     ],
+     [
+      0,
+      3,
+      81
+     ]
+    ],
+    "test_accuracy": 1.0,
+    "test_macro_f1": 1.0,
+    "test_recall_unsuitable": 1.0,
+    "test_precision_unsuitable": 1.0,
+    "per_kelas": {
+     "suitable": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 48
+     },
+     "moderately_suitable": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 148
+     },
+     "unsuitable": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 21
+     }
+    },
+    "confusion": [
+     [
+      48,
+      0,
+      0
+     ],
+     [
+      0,
+      148,
+      0
+     ],
+     [
+      0,
+      0,
+      21
+     ]
+    ],
+    "n_latih": 868,
+    "n_uji": 217,
+    "n_unsuitable_uji": 21,
+    "n_salah": 0,
+    "contoh_salah": []
+   },
+   {
+    "model": "gradient_boosting",
+    "cv_accuracy": 0.9919,
+    "cv_macro_f1": 0.9874,
+    "cv_recall_unsuitable": 0.9643,
+    "cv_precision_unsuitable": 0.9878,
+    "cv_per_kelas": {
+     "suitable": {
+      "precision": 0.9947,
+      "recall": 0.9895,
+      "f1": 0.9921,
+      "support": 190
+     },
+     "moderately_suitable": {
+      "precision": 0.9916,
+      "recall": 0.9966,
+      "f1": 0.9941,
+      "support": 594
+     },
+     "unsuitable": {
+      "precision": 0.9878,
+      "recall": 0.9643,
+      "f1": 0.9759,
+      "support": 84
+     }
+    },
+    "cv_confusion": [
+     [
+      188,
+      2,
+      0
+     ],
+     [
+      1,
+      592,
+      1
+     ],
+     [
+      0,
+      3,
+      81
+     ]
+    ],
+    "test_accuracy": 1.0,
+    "test_macro_f1": 1.0,
+    "test_recall_unsuitable": 1.0,
+    "test_precision_unsuitable": 1.0,
+    "per_kelas": {
+     "suitable": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 48
+     },
+     "moderately_suitable": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 148
+     },
+     "unsuitable": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 21
+     }
+    },
+    "confusion": [
+     [
+      48,
+      0,
+      0
+     ],
+     [
+      0,
+      148,
+      0
+     ],
+     [
+      0,
+      0,
+      21
+     ]
+    ],
+    "n_latih": 868,
+    "n_uji": 217,
+    "n_unsuitable_uji": 21,
+    "n_salah": 0,
+    "contoh_salah": []
+   }
+  ],
+  "terpilih": "random_forest",
+  "n_salah": 0,
+  "n_uji": 217,
+  "contoh_salah": [],
+  "pentingnya_fitur": [
+   {
+    "fitur": "E.C",
+    "turun_f1": 0.1713
+   },
+   {
+    "fitur": "TDS",
+    "turun_f1": 0.0527
+   },
+   {
+    "fitur": "pH",
+    "turun_f1": 0.0
+   },
+   {
+    "fitur": "Ca",
+    "turun_f1": 0.0
+   },
+   {
+    "fitur": "K",
+    "turun_f1": 0.0
+   },
+   {
+    "fitur": "CO3",
+    "turun_f1": 0.0
+   },
+   {
+    "fitur": "SO4",
+    "turun_f1": 0.0
+   },
+   {
+    "fitur": "Cl",
+    "turun_f1": -0.0002
+   },
+   {
+    "fitur": "Mg",
+    "turun_f1": -0.0009
+   },
+   {
+    "fitur": "Na",
+    "turun_f1": -0.002
+   },
+   {
+    "fitur": "SAR",
+    "turun_f1": -0.0022
+   },
+   {
+    "fitur": "HCO3",
+    "turun_f1": -0.0022
+   }
+  ]
+ },
+ "E2_tanpa_ec_sar": {
+  "fitur": [
+   "pH",
+   "TDS",
+   "Na",
+   "Ca",
+   "Mg",
+   "K",
+   "Cl",
+   "HCO3",
+   "CO3",
+   "SO4"
+  ],
+  "hasil": [
+   {
+    "model": "baseline_mayoritas",
+    "cv_accuracy": 0.6843,
+    "cv_macro_f1": 0.2709,
+    "cv_recall_unsuitable": 0.0,
+    "cv_precision_unsuitable": 0.0,
+    "cv_per_kelas": {
+     "suitable": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 190
+     },
+     "moderately_suitable": {
+      "precision": 0.6843,
+      "recall": 1.0,
+      "f1": 0.8126,
+      "support": 594
+     },
+     "unsuitable": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 84
+     }
+    },
+    "cv_confusion": [
+     [
+      0,
+      190,
+      0
+     ],
+     [
+      0,
+      594,
+      0
+     ],
+     [
+      0,
+      84,
+      0
+     ]
+    ],
+    "test_accuracy": 0.682,
+    "test_macro_f1": 0.2703,
+    "test_recall_unsuitable": 0.0,
+    "test_precision_unsuitable": 0.0,
+    "per_kelas": {
+     "suitable": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 48
+     },
+     "moderately_suitable": {
+      "precision": 0.682,
+      "recall": 1.0,
+      "f1": 0.811,
+      "support": 148
+     },
+     "unsuitable": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 21
+     }
+    },
+    "confusion": [
+     [
+      0,
+      48,
+      0
+     ],
+     [
+      0,
+      148,
+      0
+     ],
+     [
+      0,
+      21,
+      0
+     ]
+    ],
+    "n_latih": 868,
+    "n_uji": 217,
+    "n_unsuitable_uji": 21,
+    "n_salah": 69,
+    "contoh_salah": [
+     {
+      "pH": 8.6,
+      "TDS": 427.5,
+      "Na": 48.0,
+      "Ca": 40.0,
+      "Mg": 24.3,
+      "K": 22.1,
+      "Cl": 60.0,
+      "HCO3": 210.0,
+      "CO3": 20.0,
+      "SO4": 10.0,
+      "sebenarnya": "suitable",
+      "prediksi": "moderately_suitable"
+     },
+     {
+      "pH": 8.2,
+      "TDS": 461.4,
+      "Na": 34.0,
+      "Ca": 16.0,
+      "Mg": 58.3,
+      "K": 1.0,
+      "Cl": 100.0,
+      "HCO3": 140.0,
+      "CO3": 0.0,
+      "SO4": 54.0,
+      "sebenarnya": "suitable",
+      "prediksi": "moderately_suitable"
+     },
+     {
+      "pH": 8.0,
+      "TDS": 1651.2,
+      "Na": 284.1,
+      "Ca": 176.0,
+      "Mg": 58.3,
+      "K": 4.2,
+      "Cl": 450.0,
+      "HCO3": 461.9,
+      "CO3": 0.0,
+      "SO4": 50.0,
+      "sebenarnya": "unsuitable",
+      "prediksi": "moderately_suitable"
+     },
+     {
+      "pH": 8.2,
+      "TDS": 2086.4,
+      "Na": 409.5,
+      "Ca": 80.0,
+      "Mg": 131.3,
+      "K": 12.7,
+      "Cl": 550.0,
+      "HCO3": 553.2,
+      "CO3": 0.0,
+      "SO4": 176.0,
+      "sebenarnya": "unsuitable",
+      "prediksi": "moderately_suitable"
+     },
+     {
+      "pH": 7.6,
+      "TDS": 1452.8,
+      "Na": 174.0,
+      "Ca": 168.0,
+      "Mg": 72.9,
+      "K": 3.2,
+      "Cl": 330.0,
+      "HCO3": 340.0,
+      "CO3": 0.0,
+      "SO4": 34.0,
+      "sebenarnya": "unsuitable",
+      "prediksi": "moderately_suitable"
+     },
+     {
+      "pH": 8.5,
+      "TDS": 244.5,
+      "Na": 12.0,
+      "Ca": 40.0,
+      "Mg": 19.4,
+      "K": 0.2,
+      "Cl": 30.0,
+      "HCO3": 80.0,
+      "CO3": 50.0,
+      "SO4": 3.8,
+      "sebenarnya": "suitable",
+      "prediksi": "moderately_suitable"
+     }
+    ]
+   },
+   {
+    "model": "logistic_regression",
+    "cv_accuracy": 0.9378,
+    "cv_macro_f1": 0.9129,
+    "cv_recall_unsuitable": 0.9643,
+    "cv_precision_unsuitable": 0.757,
+    "cv_per_kelas": {
+     "suitable": {
+      "precision": 0.891,
+      "recall": 0.9895,
+      "f1": 0.9377,
+      "support": 190
+     },
+     "moderately_suitable": {
+      "precision": 0.9909,
+      "recall": 0.9175,
+      "f1": 0.9528,
+      "support": 594
+     },
+     "unsuitable": {
+      "precision": 0.757,
+      "recall": 0.9643,
+      "f1": 0.8482,
+      "support": 84
+     }
+    },
+    "cv_confusion": [
+     [
+      188,
+      2,
+      0
+     ],
+     [
+      23,
+      545,
+      26
+     ],
+     [
+      0,
+      3,
+      81
+     ]
+    ],
+    "test_accuracy": 0.9078,
+    "test_macro_f1": 0.8828,
+    "test_recall_unsuitable": 1.0,
+    "test_precision_unsuitable": 0.7,
+    "per_kelas": {
+     "suitable": {
+      "precision": 0.8136,
+      "recall": 1.0,
+      "f1": 0.8972,
+      "support": 48
+     },
+     "moderately_suitable": {
+      "precision": 1.0,
+      "recall": 0.8649,
+      "f1": 0.9275,
+      "support": 148
+     },
+     "unsuitable": {
+      "precision": 0.7,
+      "recall": 1.0,
+      "f1": 0.8235,
+      "support": 21
+     }
+    },
+    "confusion": [
+     [
+      48,
+      0,
+      0
+     ],
+     [
+      11,
+      128,
+      9
+     ],
+     [
+      0,
+      0,
+      21
+     ]
+    ],
+    "n_latih": 868,
+    "n_uji": 217,
+    "n_unsuitable_uji": 21,
+    "n_salah": 20,
+    "contoh_salah": [
+     {
+      "pH": 8.9,
+      "TDS": 1382.4,
+      "Na": 427.5,
+      "Ca": 32.0,
+      "Mg": 19.4,
+      "K": 1.2,
+      "Cl": 150.0,
+      "HCO3": 451.4,
+      "CO3": 120.0,
+      "SO4": 124.0,
+      "sebenarnya": "moderately_suitable",
+      "prediksi": "unsuitable"
+     },
+     {
+      "pH": 8.3,
+      "TDS": 487.0,
+      "Na": 77.0,
+      "Ca": 40.0,
+      "Mg": 29.2,
+      "K": 2.0,
+      "Cl": 60.0,
+      "HCO3": 260.0,
+      "CO3": 0.0,
+      "SO4": 22.0,
+      "sebenarnya": "moderately_suitable",
+      "prediksi": "suitable"
+     },
+     {
+      "pH": 8.3,
+      "TDS": 510.1,
+      "Na": 95.0,
+      "Ca": 40.0,
+      "Mg": 24.3,
+      "K": 10.0,
+      "Cl": 80.0,
+      "HCO3": 150.0,
+      "CO3": 20.0,
+      "SO4": 62.0,
+      "sebenarnya": "moderately_suitable",
+      "prediksi": "suitable"
+     },
+     {
+      "pH": 8.0,
+      "TDS": 1414.4,
+      "Na": 251.8,
+      "Ca": 64.0,
+      "Mg": 97.2,
+      "K": 6.9,
+      "Cl": 460.0,
+      "HCO3": 369.4,
+      "CO3": 0.0,
+      "SO4": 49.0,
+      "sebenarnya": "moderately_suitable",
+      "prediksi": "unsuitable"
+     },
+     {
+      "pH": 8.3,
+      "TDS": 480.0,
+      "Na": 35.1,
+      "Ca": 56.0,
+      "Mg": 38.9,
+      "K": 2.0,
+      "Cl": 30.0,
+      "HCO3": 155.0,
+      "CO3": 40.0,
+      "SO4": 7.0,
+      "sebenarnya": "moderately_suitable",
+      "prediksi": "suitable"
+     },
+     {
+      "pH": 8.3,
+      "TDS": 481.9,
+      "Na": 78.0,
+      "Ca": 32.0,
+      "Mg": 29.2,
+      "K": 3.0,
+      "Cl": 70.0,
+      "HCO3": 230.0,
+      "CO3": 0.0,
+      "SO4": 12.2,
+      "sebenarnya": "moderately_suitable",
+      "prediksi": "suitable"
+     }
+    ]
+   },
+   {
+    "model": "random_forest",
+    "cv_accuracy": 0.9908,
+    "cv_macro_f1": 0.9852,
+    "cv_recall_unsuitable": 0.9643,
+    "cv_precision_unsuitable": 0.9759,
+    "cv_per_kelas": {
+     "suitable": {
+      "precision": 0.9895,
+      "recall": 0.9947,
+      "f1": 0.9921,
+      "support": 190
+     },
+     "moderately_suitable": {
+      "precision": 0.9933,
+      "recall": 0.9933,
+      "f1": 0.9933,
+      "support": 594
+     },
+     "unsuitable": {
+      "precision": 0.9759,
+      "recall": 0.9643,
+      "f1": 0.9701,
+      "support": 84
+     }
+    },
+    "cv_confusion": [
+     [
+      189,
+      1,
+      0
+     ],
+     [
+      2,
+      590,
+      2
+     ],
+     [
+      0,
+      3,
+      81
+     ]
+    ],
+    "test_accuracy": 1.0,
+    "test_macro_f1": 1.0,
+    "test_recall_unsuitable": 1.0,
+    "test_precision_unsuitable": 1.0,
+    "per_kelas": {
+     "suitable": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 48
+     },
+     "moderately_suitable": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 148
+     },
+     "unsuitable": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 21
+     }
+    },
+    "confusion": [
+     [
+      48,
+      0,
+      0
+     ],
+     [
+      0,
+      148,
+      0
+     ],
+     [
+      0,
+      0,
+      21
+     ]
+    ],
+    "n_latih": 868,
+    "n_uji": 217,
+    "n_unsuitable_uji": 21,
+    "n_salah": 0,
+    "contoh_salah": []
+   },
+   {
+    "model": "gradient_boosting",
+    "cv_accuracy": 0.9919,
+    "cv_macro_f1": 0.9874,
+    "cv_recall_unsuitable": 0.9643,
+    "cv_precision_unsuitable": 0.9878,
+    "cv_per_kelas": {
+     "suitable": {
+      "precision": 0.9947,
+      "recall": 0.9895,
+      "f1": 0.9921,
+      "support": 190
+     },
+     "moderately_suitable": {
+      "precision": 0.9916,
+      "recall": 0.9966,
+      "f1": 0.9941,
+      "support": 594
+     },
+     "unsuitable": {
+      "precision": 0.9878,
+      "recall": 0.9643,
+      "f1": 0.9759,
+      "support": 84
+     }
+    },
+    "cv_confusion": [
+     [
+      188,
+      2,
+      0
+     ],
+     [
+      1,
+      592,
+      1
+     ],
+     [
+      0,
+      3,
+      81
+     ]
+    ],
+    "test_accuracy": 1.0,
+    "test_macro_f1": 1.0,
+    "test_recall_unsuitable": 1.0,
+    "test_precision_unsuitable": 1.0,
+    "per_kelas": {
+     "suitable": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 48
+     },
+     "moderately_suitable": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 148
+     },
+     "unsuitable": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 21
+     }
+    },
+    "confusion": [
+     [
+      48,
+      0,
+      0
+     ],
+     [
+      0,
+      148,
+      0
+     ],
+     [
+      0,
+      0,
+      21
+     ]
+    ],
+    "n_latih": 868,
+    "n_uji": 217,
+    "n_unsuitable_uji": 21,
+    "n_salah": 0,
+    "contoh_salah": []
+   }
+  ],
+  "terpilih": "gradient_boosting",
+  "n_salah": 0,
+  "n_uji": 217,
+  "contoh_salah": [],
+  "pentingnya_fitur": [
+   {
+    "fitur": "TDS",
+    "turun_f1": 0.6555
+   },
+   {
+    "fitur": "pH",
+    "turun_f1": 0.0016
+   },
+   {
+    "fitur": "K",
+    "turun_f1": 0.0014
+   },
+   {
+    "fitur": "Cl",
+    "turun_f1": 0.0009
+   },
+   {
+    "fitur": "Ca",
+    "turun_f1": 0.0002
+   },
+   {
+    "fitur": "Mg",
+    "turun_f1": 0.0002
+   },
+   {
+    "fitur": "Na",
+    "turun_f1": 0.0
+   },
+   {
+    "fitur": "HCO3",
+    "turun_f1": 0.0
+   },
+   {
+    "fitur": "CO3",
+    "turun_f1": 0.0
+   },
+   {
+    "fitur": "SO4",
+    "turun_f1": 0.0
+   }
+  ]
+ },
+ "aktif": {
+  "model": "random_forest",
+  "cv_accuracy": 0.9919,
+  "cv_macro_f1": 0.9874,
+  "cv_recall_unsuitable": 0.9643,
+  "cv_precision_unsuitable": 0.9878,
+  "cv_per_kelas": {
+   "suitable": {
+    "precision": 0.9895,
+    "recall": 0.9947,
+    "f1": 0.9921,
+    "support": 190
+   },
+   "moderately_suitable": {
+    "precision": 0.9933,
+    "recall": 0.9949,
+    "f1": 0.9941,
+    "support": 594
+   },
+   "unsuitable": {
+    "precision": 0.9878,
+    "recall": 0.9643,
+    "f1": 0.9759,
+    "support": 84
+   }
+  },
+  "cv_confusion": [
+   [
+    189,
+    1,
+    0
+   ],
+   [
+    2,
+    591,
+    1
+   ],
+   [
+    0,
+    3,
+    81
+   ]
+  ],
+  "test_accuracy": 1.0,
+  "test_macro_f1": 1.0,
+  "test_recall_unsuitable": 1.0,
+  "test_precision_unsuitable": 1.0,
+  "per_kelas": {
+   "suitable": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 48
+   },
+   "moderately_suitable": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 148
+   },
+   "unsuitable": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 21
+   }
+  },
+  "confusion": [
+   [
+    48,
+    0,
+    0
+   ],
+   [
+    0,
+    148,
+    0
+   ],
+   [
+    0,
+    0,
+    21
+   ]
+  ],
+  "n_latih": 868,
+  "n_uji": 217,
+  "n_unsuitable_uji": 21,
+  "n_salah": 0,
+  "contoh_salah": []
+ },
+ "model_dipakai": {
+  "nama": "random_forest",
+  "fitur": [
+   "pH",
+   "E.C",
+   "TDS",
+   "SAR",
+   "Na",
+   "Ca",
+   "Mg",
+   "K",
+   "Cl",
+   "HCO3",
+   "CO3",
+   "SO4"
+  ],
+  "ambang_ragu": 0.9644,
+  "alasan": "Model random forest terpilih secara otomatis berdasarkan 5-fold StratifiedKFold Cross-Validation pada data latih (868 sampel), tanpa menggunakan data uji: cv_recall_unsuitable = 0.9643, cv_macro_f1 = 0.9874, cv_precision_unsuitable = 0.9878, cv_accuracy = 0.9919. Pembanding pada CV yang sama: logistic regression (CV recall Unsuitable 0.9643, CV macro-F1 0.9231); gradient boosting (CV recall Unsuitable 0.9643, CV macro-F1 0.9874). Catatan terbuka: label CxSy diturunkan dari EC dan SAR, sehingga E2 (tanpa EC dan SAR) turut dilaporkan untuk mengukur besarannya."
+ },
+ "versi_library": {
+  "python": "3.12.10",
+  "pandas": "3.1.2",
+  "numpy": "2.5.5",
+  "scikit_learn": "1.10.0",
+  "joblib": "1.6.0"
+ },
+ "dibuat": "2026-12-18T11:39:02.522978+00:00"
+}
