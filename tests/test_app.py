@@ -79,6 +79,13 @@ def test_model_selaras_dengan_metrics(art):
     assert art["model_nama"] == m["model_dipakai"]["nama"]
     assert abs(art["ambang"] - m["model_dipakai"]["ambang_ragu"]) < 1e-3
     assert art["fitur"] == m["model_dipakai"]["fitur"]
+    assert m["dataset"]["jumlah_data_terpakai"] == 2186
+    assert "statistik_latih" in art and art["statistik_latih"]["n_baris"] == m["aktif"]["n_latih"]
+    assert m["pemeriksaan_leakage"]["median_dan_batas_statistik_dari_data_latih"] is True
+    assert m["E3_kronologis_2018_2019_ke_2020"]["n_latih"] + m["E3_kronologis_2018_2019_ke_2020"]["n_uji"] == 2186
+    assert m["E4_lintas_musim"]["pra_ke_pasca"]["n_latih"] == 1085
+    assert m["E4_lintas_musim"]["pra_ke_pasca"]["n_uji"] == 1101
+    assert len(m["aktif"]["cv_contoh_salah"]) == min(10, m["aktif"]["cv_n_salah"])
 
 
 def test_prediksi_membedakan_sampel_ekstrem(contoh):

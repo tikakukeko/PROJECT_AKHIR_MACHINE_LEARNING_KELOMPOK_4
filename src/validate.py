@@ -31,8 +31,7 @@ from .data import SATUAN  # satuan tunggal, tidak diduplikasi di sini
 
 
 def _fitur_model():
-    """Fitur yang benar-benar dipakai model. Model final membuang DO, jadi DO
-    tidak boleh diwajibkan di formulir."""
+    """Fitur yang benar-benar dipakai model aktif (12 parameter air irigasi)."""
     from .predict import muat_model
     return muat_model()["fitur"]
 

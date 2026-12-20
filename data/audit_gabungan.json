@@ -1,0 +1,416 @@
+{
+  "pra_monsun": {
+    "baris_final": 1085,
+    "distrik": 33,
+    "sebaran_target": {
+      "suitable": 238,
+      "moderately_suitable": 742,
+      "unsuitable": 105
+    },
+    "sebaran_cxsy": {
+      "C3S1": 706,
+      "C2S1": 229,
+      "C4S1": 51,
+      "C4S2": 36,
+      "C3S2": 32,
+      "C1S1": 9,
+      "C4S4": 9,
+      "C4S3": 8,
+      "C3S3": 4,
+      "C3S4": 1
+    }
+  },
+  "pasca_monsun": {
+    "berkas": [
+      {
+        "berkas": "ground_water_quality_2018_post.csv",
+        "tahun": 2018,
+        "baris_mentah": 374,
+        "kolom_asli": [
+          "sno",
+          "district",
+          "mandal",
+          "village",
+          "lat_gis",
+          "long_gis",
+          "gwl",
+          "season",
+          "pH",
+          "E.C",
+          "TDS",
+          "CO3",
+          "HCO3",
+          "Cl",
+          "F",
+          "NO3",
+          "SO4",
+          "Na",
+          "K",
+          "Ca",
+          "Mg",
+          "T.H",
+          "SAR",
+          "Classification",
+          "RSC  meq  / L",
+          "Classification.1"
+        ],
+        "kolom_kosong_gt0": {
+          "gwl": 3
+        }
+      },
+      {
+        "berkas": "ground_water_quality_2019_post.csv",
+        "tahun": 2019,
+        "baris_mentah": 364,
+        "kolom_asli": [
+          "sno",
+          "district",
+          "mandal",
+          "village",
+          "lat_gis",
+          "long_gis",
+          "gwl",
+          "season",
+          "pH",
+          "EC",
+          "TDS",
+          "CO_-2",
+          "HCO_ -",
+          "Cl -",
+          "F -",
+          "NO3-",
+          "SO4-2",
+          "Na+",
+          "K+",
+          "Ca+2",
+          "Mg+2",
+          "T.H",
+          "SAR",
+          "Classification",
+          "RSC  meq  / L",
+          "Classification.1"
+        ],
+        "kolom_kosong_gt0": {
+          "gwl": 5,
+          "CO3": 160
+        }
+      },
+      {
+        "berkas": "ground_water_quality_2020_post.csv",
+        "tahun": 2020,
+        "baris_mentah": 368,
+        "kolom_asli": [
+          "sno",
+          "district",
+          "mandal",
+          "village",
+          "lat_gis",
+          "long_gis",
+          "gwl",
+          "season",
+          "pH",
+          "E.C",
+          "TDS",
+          "CO3",
+          "HCO3",
+          "Cl",
+          "F",
+          "NO3",
+          "SO4",
+          "Na",
+          "K",
+          "Ca",
+          "Mg",
+          "T.H",
+          "SAR",
+          "Classification",
+          "RSC  meq  / L",
+          "Classification.1"
+        ],
+        "kolom_kosong_gt0": {
+          "gwl": 3
+        }
+      }
+    ],
+    "baris_mentah_total": 1106,
+    "non_numerik_dikonversi_nan": {
+      "pH": [
+        "8..05"
+      ]
+    },
+    "audit_co3_kosong_2019": {
+      "jumlah_nan": 160,
+      "cocok_rsc_per50_bila_nol_lt_1e4": 159,
+      "median_selisih_rsc": 0.0,
+      "maks_selisih_rsc": 0.002467,
+      "diisi_nol": 160
+    },
+    "classification_1_asli": {
+      "P.S.": 982,
+      "U.S.": 75,
+      "MR": 49
+    },
+    "classification_1_final": {
+      "P.S.": 979,
+      "U.S.": 73,
+      "MR": 49
+    },
+    "baris_dibuang_label_kotor": {
+      "jumlah": 4,
+      "detail": [
+        {
+          "tahun": 2019,
+          "sno": 279,
+          "district": "RANGAREDDY",
+          "E.C": 5560,
+          "SAR": 18.98,
+          "Classification": "OG",
+          "Classification.1": "U.S."
+        },
+        {
+          "tahun": 2019,
+          "sno": 288,
+          "district": "RANGAREDDY",
+          "E.C": 5510,
+          "SAR": 23.32,
+          "Classification": "OG",
+          "Classification.1": "U.S."
+        },
+        {
+          "tahun": 2020,
+          "sno": 183,
+          "district": "NAGARKURNOOL",
+          "E.C": 5457,
+          "SAR": 10.88,
+          "Classification": "O.G",
+          "Classification.1": "P.S."
+        },
+        {
+          "tahun": 2020,
+          "sno": 215,
+          "district": "NALGONDA",
+          "E.C": 5988,
+          "SAR": 8.87,
+          "Classification": "O.G",
+          "Classification.1": "P.S."
+        }
+      ]
+    },
+    "baris_dibuang_fitur_kosong": {
+      "jumlah": 1,
+      "detail": [
+        {
+          "tahun": 2020,
+          "sno": 269,
+          "district": "PEDDAPALLY",
+          "Classification": "C2S1"
+        }
+      ]
+    },
+    "baris_final": 1101,
+    "duplikat_internal": 0,
+    "kecocokan_kelas_C": {
+      "cocok": 1097,
+      "total": 1101,
+      "persen": 99.64,
+      "jumlah_tidak_cocok": 4,
+      "detail_tidak_cocok": [
+        {
+          "tahun": 2018,
+          "sno": 147,
+          "district": "MEDAK",
+          "E.C": 2070,
+          "SAR": 3.580491623,
+          "Classification": "C4S2"
+        },
+        {
+          "tahun": 2018,
+          "sno": 163,
+          "district": "MEDCHAL",
+          "E.C": 2250,
+          "SAR": 3.077755998,
+          "Classification": "C4S1"
+        },
+        {
+          "tahun": 2018,
+          "sno": 277,
+          "district": "RANGAREDDY",
+          "E.C": 955,
+          "SAR": 2.074585588,
+          "Classification": "C4S2"
+        },
+        {
+          "tahun": 2020,
+          "sno": 145,
+          "district": "MEDAK",
+          "E.C": 2250,
+          "SAR": 4.278025273,
+          "Classification": "C4S1"
+        }
+      ]
+    },
+    "kecocokan_kelas_S_ambang_tetap": {
+      "cocok": 1038,
+      "total": 1101,
+      "persen": 94.28,
+      "jumlah_tidak_cocok": 63,
+      "rincian": {
+        "S2->S1": 45,
+        "S3->S2": 9,
+        "S4->S3": 4,
+        "S4->S2": 2,
+        "S1->S2": 2,
+        "S3->S1": 1
+      }
+    },
+    "audit_rsc": {
+      "cocok_per50_lt_1e4": 1088,
+      "beda_per50_ge_001": 11,
+      "median_beda_per50": 0.0,
+      "beda_ion_bebas_ge_001": 1100,
+      "median_beda_ion_bebas": 1.0098
+    },
+    "audit_cbe": {
+      "median_cbe_per50_persen": 0.64,
+      "lolos_5persen_per50": 1071,
+      "median_cbe_ion_bebas_persen": 4.97,
+      "lolos_5persen_ion_bebas": 562
+    },
+    "per_tahun": {
+      "2018": 374,
+      "2019": 362,
+      "2020": 365
+    },
+    "sebaran_target": {
+      "suitable": 251,
+      "moderately_suitable": 714,
+      "unsuitable": 136
+    },
+    "sebaran_cxsy": {
+      "C3S1": 696,
+      "C2S1": 247,
+      "C4S1": 87,
+      "C4S2": 36,
+      "C3S2": 12,
+      "C4S4": 7,
+      "C3S3": 6,
+      "C4S3": 5,
+      "C1S1": 3,
+      "C3S4": 1,
+      "C2S2": 1
+    }
+  },
+  "gabungan": {
+    "baris_final": 2186,
+    "duplikat_lintas_dataset": 0,
+    "irisan_distrik": 33,
+    "hanya_di_pra": [],
+    "hanya_di_pasca": [],
+    "sebaran_musim": {
+      "pasca": 1101,
+      "pra": 1085
+    },
+    "sebaran_tahun": {
+      "2018": 746,
+      "2019": 722,
+      "2020": 718
+    },
+    "sebaran_target": {
+      "suitable": 489,
+      "moderately_suitable": 1456,
+      "unsuitable": 241
+    },
+    "sebaran_cxsy": {
+      "C3S1": 1402,
+      "C2S1": 476,
+      "C4S1": 138,
+      "C4S2": 72,
+      "C3S2": 44,
+      "C4S4": 16,
+      "C4S3": 13,
+      "C1S1": 12,
+      "C3S3": 10,
+      "C3S4": 2,
+      "C2S2": 1
+    },
+    "classification_1_final": {
+      "P.S.": 1943,
+      "U.S.": 143,
+      "MR": 100
+    },
+    "perbandingan_rentang": {
+      "pH": {
+        "pra_min": 6.66,
+        "pra_max": 10.59,
+        "gab_min": 6.11,
+        "gab_max": 10.59
+      },
+      "E.C": {
+        "pra_min": 102.0,
+        "pra_max": 5560.0,
+        "gab_min": 102.0,
+        "gab_max": 9499.0
+      },
+      "TDS": {
+        "pra_min": 65.28,
+        "pra_max": 3558.4,
+        "gab_min": 65.28,
+        "gab_max": 6079.36
+      },
+      "SAR": {
+        "pra_min": 0.232,
+        "pra_max": 31.08,
+        "gab_min": 0.181,
+        "gab_max": 31.435
+      },
+      "Na": {
+        "pra_min": 6.0,
+        "pra_max": 733.411,
+        "gab_min": 5.076,
+        "gab_max": 748.1
+      },
+      "Ca": {
+        "pra_min": 8.0,
+        "pra_max": 496.0,
+        "gab_min": 1.2,
+        "gab_max": 640.0
+      },
+      "Mg": {
+        "pra_min": 4.862,
+        "pra_max": 252.824,
+        "gab_min": 4.862,
+        "gab_max": 457.028
+      },
+      "K": {
+        "pra_min": 0.18,
+        "pra_max": 224.2,
+        "gab_min": 0.07,
+        "gab_max": 354.6
+      },
+      "Cl": {
+        "pra_min": 10.0,
+        "pra_max": 1610.0,
+        "gab_min": 10.0,
+        "gab_max": 2480.0
+      },
+      "HCO3": {
+        "pra_min": 10.132,
+        "pra_max": 1017.159,
+        "gab_min": 10.132,
+        "gab_max": 1070.0
+      },
+      "CO3": {
+        "pra_min": 0.0,
+        "pra_max": 200.0,
+        "gab_min": 0.0,
+        "gab_max": 200.0
+      },
+      "SO4": {
+        "pra_min": 3.0,
+        "pra_max": 527.0,
+        "gab_min": 1.0,
+        "gab_max": 860.0
+      }
+    }
+  }
+}

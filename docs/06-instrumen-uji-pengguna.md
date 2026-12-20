@@ -5,10 +5,10 @@ setelah peserta benar-benar mencoba aplikasi.
 
 ## A. Persiapan
 
-1. Pastikan `usertest_log.csv` tidak ada (mode uji pengguna mulai dari nol).
-2. Buka `https://air.pantaikito.site` di ponsel peserta, bukan di laptop panitia.
-3. Siapkan 6 skenario bawaan aplikasi (S1 sampai S6). Jawaban benar sudah tersimpan
-   di dalam aplikasi dan tidak ditampilkan ke peserta.
+1. Pastikan `usertest_log.csv` kosong sebelum uji dimulai (atau klik **Reset log uji** di panel *Mode uji pengguna* pada sidebar).
+2. Jalankan aplikasi secara lokal (`streamlit run app.py` di `http://localhost:8501`) atau buka versi daring `https://air.pantaikito.site` di perangkat peserta.
+3. Aktifkan **Mode uji pengguna** di sidebar, masukkan ID peserta (`P01`, `P02`), lalu pakai 6 skenario bawaan aplikasi (`S1` sampai `S6`). Jawaban benar sudah tersimpan di dalam aplikasi dan tidak ditampilkan ke peserta.
+4. Setelah peserta menyelesaikan skenario, panel *Mode uji pengguna* otomatis menghitung **ringkasan efektivitas awal** (ketepatan keputusan, rata-rata durasi penyelesaian dalam detik) dan menyediakan tombol **Unduh log uji (CSV)** (`usertest_log.csv`) untuk dipindahkan ke Bagian C dan D di bawah ini.
 
 ## B. Tugas yang diberikan (jangan dibacakan jawabannya)
 
@@ -59,12 +59,14 @@ beserta alasannya. Jangan menulis "sudah diperbaiki" tanpa bukti sebelum-sesudah
 - Menghapus temuan negatif. Temuan negatif yang diperbaiki justru menaikkan nilai
   bagian "efektivitas dan revisi".
 
-## G. Uji teknis yang sudah dijalankan otomatis (bukan uji pengguna)
+## G. Uji teknis & revisi teknis pra-uji pengguna (bukan uji pengguna)
 
 Ini boleh ditulis di laporan sebagai bukti teknis, dan harus dibedakan dari uji
-pengguna:
+pengguna nyata pada Bagian C–E:
 
-- `pytest tests/ -q` → 6 tes lulus (validasi input, prediksi, struktur hasil).
+- `python -m pytest tests/ -v` → **19 tes lulus** (9 di `tests/test_app.py`, 6 di `tests/test_history.py`, 4 di `tests/test_usertest.py` termasuk `AppTest` 6 halaman dan simulasi alur Mode Uji Pengguna).
+- **Perbaikan bug kritis Mode Uji Pengguna (`app.py` & `src/usertest.py`)**: sebelumnya tombol *Muat sampel skenario* mengubah `st.session_state["nav"]` setelah widget radio dibuat (memicu galat Streamlit) dan tidak memperbarui kunci input `in_*` sehingga angka formulir tidak ikut berganti; kini memakai callback `muat_skenario_cb` yang memindahkan halaman serta memuat 12 parameter skenario secara langsung.
+- **Ringkasan efektivitas otomatis (`src/usertest.py`)**: ditambah fungsi `ringkas()`, `ke_csv()`, dan `hapus_semua()` untuk menghitung ketepatan keputusan, rata-rata/median durasi penyelesaian (detik), rekap per peserta, ekspor CSV, dan reset log dari sidebar (dengan peringatan eksplisit bahwa sampel kecil bukan bukti dampak luas).
 - Unggah CSV 3 baris: 2 baris diproses, 1 baris ditolak karena pH 15,5 di luar
   batas wajar 0-14.
 - Mode uji pengguna mencatat durasi per skenario ke `usertest_log.csv` tanpa data

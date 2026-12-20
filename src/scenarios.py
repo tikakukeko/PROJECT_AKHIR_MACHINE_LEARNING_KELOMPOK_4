@@ -1,10 +1,12 @@
 """Skenario uji pengguna dengan jawaban yang sudah diketahui.
 
-Enam sampel diambil dari data nyata, dipilih agar mencakup ketiga tingkat:
-dua aman (Kelas III), dua perlu perhatian (Kelas IV), dua tidak layak
-(Kelas V). Jawaban disimpan terpisah dari nilai sehingga bisa dibandingkan
-tanpa ditampilkan di antarmuka.
+Enam sampel diambil dari data nyata Telangana, dipilih agar mencakup ketiga
+tingkat target: dua Suitable (C1S1, C2S1), dua Moderately Suitable (C3S1, C3S2),
+dan dua Unsuitable (C4S1, C4S3). Jawaban disimpan terpisah dari nilai sehingga
+bisa dibandingkan tanpa ditampilkan di antarmuka.
 """
+from typing import Any
+
 from .data import FITUR, muat_data
 
 # (kode, nama untuk peserta, awalan kelas CxSy, jawaban sebenarnya)
@@ -18,16 +20,16 @@ PINDAI = [
 ]
 
 
-def daftar_skenario(path_data=None):
+def daftar_skenario(path_data=None) -> list[dict[str, Any]]:
     """Kembalikan list skenario: kode, nama, nilai fitur, jawaban sebenarnya."""
     df = muat_data(path_data) if path_data else muat_data()
     df["cls"] = df["Classification"].astype(str).str.strip().str.upper()
     keluaran = []
     for i, (kode, nama, awalan, jawaban) in enumerate(PINDAI):
-        calon = df[df["cls"] == awalan]
+        calon = df.loc[df["cls"] == awalan]
         if calon.empty:
             continue
-        baris = calon.iloc[i % len(calon)]
+        baris = calon.iloc[i % len(calon)].to_dict()
         keluaran.append({
             "kode": kode,
             "nama": nama,

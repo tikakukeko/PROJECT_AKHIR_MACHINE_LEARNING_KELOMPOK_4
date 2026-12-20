@@ -13,17 +13,17 @@ Panduan pertanyaan yang harus dijawab dalam paragraf 200–300 kata:
 4. Apa yang diperbaiki setelah pengujian (teknis maupun uji pengguna)?
 5. Apa yang akan Anda lakukan berbeda pada proyek berikutnya?
 
-### Anggota 1 — `[Isi Nama Lengkap]` (`[NPM]`, Peran: Data & Masalah)
+### Anggota 1 — Atikah Putri Utami (`G1A024027`, Peran: Data & Masalah)
 
 > `[Tulis refleksi 200–300 kata di sini berdasarkan pekerjaan nyata Anda, mis. temuan audit dataset Jawa Timur vs audit dataset Telangana 2018–2020, pemeriksaan EC/SAR dan RSC, serta pembersihan dataset final.]`
 
-### Anggota 2 — `[Isi Nama Lengkap]` (`[NPM]`, Peran: Model & Evaluasi)
+### Anggota 2 — Aulia Afdal Hafidzah (`G1A024029`, Peran: Model & Evaluasi)
 
 > `[Tulis refleksi 200–300 kata di sini berdasarkan pekerjaan nyata Anda, mis. pemisahan latih/uji, seleksi model berbasis 5-fold StratifiedKFold CV tanpa data leakage, perbandingan 4 model E1/E2, dan penetapan ambang zona ragu.]`
 
-### Anggota 3 — `[Isi Nama Lengkap]` (`[NPM]`, Peran: Produk & Pengguna)
+### Anggota 3 — Ali Akbar Bermano (`G1A024041`, Peran: Produk, Sistem & Pengguna)
 
-> `[Tulis refleksi 200–300 kata di sini berdasarkan pekerjaan nyata Anda, mis. perancangan 6 halaman Streamlit, pemisahan batas fisik vs statistik, pengujian 2 peserta, dan revisi berdasarkan umpan balik.]`
+> `[Tulis refleksi 200–300 kata di sini berdasarkan pekerjaan nyata Anda, mis. perancangan 6 halaman Streamlit, arsitektur sistem/integrasi pipeline, pemisahan batas fisik vs statistik, pengujian 2 peserta, dan revisi berdasarkan umpan balik.]`
 
 ---
 
@@ -32,23 +32,23 @@ Panduan pertanyaan yang harus dijawab dalam paragraf 200–300 kata:
 Skor **1–4** untuk tiap aspek (`1 = sangat terbatas`, `2 = cukup`, `3 = baik`, `4 = sangat baik`),
 wajib disertai **bukti singkat** yang dapat diverifikasi dari logbook atau repositori.
 
-### Penilaian oleh Anggota 1 (`[Nama / NPM]`)
+### Penilaian oleh Anggota 1 — Atikah Putri Utami (`G1A024027`)
 
 | Nama rekan | Kontribusi (1–4) | Kolaborasi (1–4) | Tanggung jawab (1–4) | Bukti singkat |
 |---|---:|---:|---:|---|
-| `[Nama Rekan 2]` | | | | `[Isi bukti nyata]` |
-| `[Nama Rekan 3]` | | | | `[Isi bukti nyata]` |
+| Aulia Afdal Hafidzah (`G1A024029`) | | | | `[Isi bukti nyata]` |
+| Ali Akbar Bermano (`G1A024041`) | | | | `[Isi bukti nyata]` |
 
-### Penilaian oleh Anggota 2 (`[Nama / NPM]`)
-
-| Nama rekan | Kontribusi (1–4) | Kolaborasi (1–4) | Tanggung jawab (1–4) | Bukti singkat |
-|---|---:|---:|---:|---|
-| `[Nama Rekan 1]` | | | | `[Isi bukti nyata]` |
-| `[Nama Rekan 3]` | | | | `[Isi bukti nyata]` |
-
-### Penilaian oleh Anggota 3 (`[Nama / NPM]`)
+### Penilaian oleh Anggota 2 — Aulia Afdal Hafidzah (`G1A024029`)
 
 | Nama rekan | Kontribusi (1–4) | Kolaborasi (1–4) | Tanggung jawab (1–4) | Bukti singkat |
 |---|---:|---:|---:|---|
-| `[Nama Rekan 1]` | | | | `[Isi bukti nyata]` |
-| `[Nama Rekan 2]` | | | | `[Isi bukti nyata]` |
+| Atikah Putri Utami (`G1A024027`) | | | | `[Isi bukti nyata]` |
+| Ali Akbar Bermano (`G1A024041`) | | | | `[Isi bukti nyata]` |
+
+### Penilaian oleh Anggota 3 — Ali Akbar Bermano (`G1A024041`)
+
+| Nama rekan | Kontribusi (1–4) | Kolaborasi (1–4) | Tanggung jawab (1–4) | Bukti singkat |
+|---|---:|---:|---:|---|
+| Atikah Putri Utami (`G1A024027`) | | | | `[Isi bukti nyata]` |
+| Aulia Afdal Hafidzah (`G1A024029`) | | | | `[Isi bukti nyata]` |

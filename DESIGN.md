@@ -96,8 +96,9 @@ tanpa kehilangan cirinya.
 ## Content sources
 
 Semua angka berasal dari `metrics.json` hasil eksekusi nyata dan dari
-`history.csv` yang ditulis aplikasi sendiri. Nama anggota tim masih placeholder
-`[isi nama dan NPM]` karena belum diberikan. Tidak ada testimoni, tidak ada
+`history.csv` yang ditulis aplikasi sendiri. Anggota tim: Atikah Putri Utami
+(`G1A024027`, Data & Masalah), Aulia Afdal Hafidzah (`G1A024029`, Model &
+Evaluasi), dan Ali Akbar Bermano (`G1A024041`, Produk, Sistem & Pengguna). Tidak ada testimoni, tidak ada
 angka pengguna, tidak ada logo pihak ketiga.
 
 ## Overrides
