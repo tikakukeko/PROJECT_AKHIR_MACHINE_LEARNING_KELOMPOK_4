@@ -53,7 +53,7 @@ def baca():
 def cari(teks="", label=None):
     """Saring riwayat: teks dicocokkan ke kolom label/sumber/waktu, label persis."""
     hasil = baca()
-    if label:
+    if label is not None:
         hasil = [b for b in hasil if b["label"] in label]
     teks = (teks or "").strip().lower()
     if teks:

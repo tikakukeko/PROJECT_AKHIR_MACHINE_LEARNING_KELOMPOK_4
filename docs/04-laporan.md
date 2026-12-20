@@ -1,11 +1,10 @@
 # Laporan AquaCheck: klasifikasi kelayakan air irigasi
 
-Bagian Tahap 1 sampai 3 dan audit final ada di berkas terpisah (`01-audit-dataset-lama.md`,
-`02-kandidat-dataset.md`, `03-keputusan-dataset.md`, `07-audit-dataset-telangana.md`).
-Berkas ini mengisi Tahap 4 sampai 6 dengan angka hasil eksekusi.
-
-Semua angka di sini dibaca dari `metrics.json` yang dihasilkan `python -m src.model`.
-Tidak ada angka yang ditulis tangan.
+Bagian Tahap 1 sampai 3 serta audit dataset ada di berkas terpisah
+(`01-audit-dataset-lama.md`, `02-kandidat-dataset.md`, `03-keputusan-dataset.md`,
+`07-audit-dataset-telangana.md`, dan `09-audit-gabungan-pasca-monsun.md`).
+Berkas ini mengisi Tahap 4 sampai 6 dengan angka hasil eksekusi nyata dari
+`metrics.json` pada **dataset gabungan 2.186 baris (pra + pasca-monsun 2018–2020)**.
 
 ## Tahap 4. Proses machine learning
 
@@ -13,172 +12,92 @@ Tidak ada angka yang ditulis tangan.
 
 | Pemeriksaan | Hasil |
 |---|---|
-| Sumber & periode data | Air tanah Telangana, India (**bukan air sungai Indonesia**), pra-monsun **2018, 2019, dan 2020** (374 / 362 / 354 mentah → 372 / 360 / 353 terpakai) |
-| Baris mentah / dipakai | 1.090 / **1.085** (`data/kualitas_air_telangana_final.csv` dan `data_aquacheck_berlabel.csv`) |
-| Baris duplikat | **0** |
-| Kolom label kosong / rusak | 5 baris dibuang (`OG`, `OG`, `O.G`, `BELOW THE GRAPH`, satu kosong) |
-| Kecocokan label `CxSy` | Kelas C dari EC **99,45%** (1.079/1.085; **6 ketidaksesuaian**); kelas S dari ambang tetap SAR **91,80%** (996/1.085; **89 ketidaksesuaian**, rujuk `07-audit-dataset-telangana.md`) |
-| Audit RSC & `Classification.1` | `RSC` asli mengikuti `(CO3+HCO3)/50 - (Ca/20+Mg/12,16)` (cocok di 1.072/1.085 baris; median CBE 0,76%), berbeda dari rumus ion `/30` & `/61` (1.078/1.085 baris berbeda >0,01). Penulisan `M.R` (3) dan `MR` (48) diseragamkan menjadi **`MR` (51)** |
-| Kolom dengan nilai kosong | `gwl` 27 baris (tidak dipakai sebagai fitur), `TDS`, `CO3`, `HCO3`, `Cl`, `F`, `NO3` masing-masing 1 baris di data mentah (terbuang bersama baris 271) |
-| Missing value pada fitur model | ditangani `SimpleImputer(strategy="median")` di dalam pipeline, bukan di luar |
-| Sebaran kelas (target buatan kelompok) | Pengelompokan buatan kelompok atas `CxSy`: Suitable 238 (21,9%), Moderately Suitable 742 (68,4%), Unsuitable 105 (9,7%) |
+| Sumber & periode data | Gabungan 2 dataset CC0 air tanah Telangana, India (**bukan air sungai Indonesia**), **pra-monsun** (2018–2020) + **pasca-monsun** (2018–2020), 33/33 distrik identik |
+| Baris mentah / dipakai | **2.196** (pra 1.090 + pasca 1.106) → **2.186 bersih** (pra 1.085 + pasca 1.101) |
+| Pembersihan | Pra: 5 label kotor dibuang. Pasca: 4 label kotor (`OG`/`O.G`) + 1 typo `pH='8..05'` dibuang; 160 `CO3` kosong 2019 terverifikasi `0,0` via `RSC /50` (159/160 cocok `< 1e-4`) |
+| Baris duplikat | **0** (internal maupun lintas dataset) |
+| Kecocokan label `CxSy` | Pra: C **99,45%**, S tetap **91,80%**. Pasca: C **99,64%**, S tetap **94,28%** |
+| Audit RSC & `Classification.1` | `CO3`/`HCO3` berunit mg/L sebagai CaCO3 (eq. 50): median `\|CBE\|` pra **0,76%**, pasca **0,64%** (97,3% ≤ 5%). Final: `P.S.` 1.943, `U.S.` 143, `MR` 100 |
+| Perluasan rentang data | **11 dari 12 fitur melebar** (`E.C` maks `5.560` → **`9.499 µS/cm`**, `TDS` maks `3.558` → **`6.079 mg/L`**, `pH` min `6,66` → **`6,11`**) |
+| Sebaran target (buatan kelompok) | `Suitable` **489 (22,4%)**, `Moderately Suitable` **1.456 (66,6%)**, `Unsuitable` **241 (11,0%)** |
 
-Kelas tidak seimbang: 68% data ada di kelas tengah. Ini berpengaruh langsung ke
-hasil, dan dijelaskan di bagian analisis kesalahan.
+Kelas tidak seimbang (66,6% di kelas tengah), meski penambahan pasca-monsun menaikkan
+sampel kritis `Unsuitable` sebesar **+130%** (105 → 241 baris) dan menambah kelas
+langka `C3S4` (1 → 2) serta `C2S2` (1).
 
-### 4.2 Exploratory Data Analysis (hasil nyata)
+### 4.2 Exploratory Data Analysis (3 visualisasi utama)
 
-1. **Sebaran kelas** (grafik batang di tab Eksplorasi): Suitable 238, Moderately 742,
-   Unsuitable 105. Pertanyaan yang dijawab: seberapa seimbang kelasnya. Jawaban:
-   tidak seimbang, kelas tengah mendominasi.
-2. **EC vs SAR per kelas** (sebaran titik): sampel Unsuitable bergerak ke kanan atas.
-   Pertanyaan: apakah kedua parameter ini memisahkan kelas. Jawaban: ya, dan itu
-   masuk akal karena keduanya memang bahan kelas USSL.
-3. **Korelasi terhadap status Unsuitable**: EC dan SAR paling menonjol, diikuti TDS,
-   Na, dan Cl. Pertanyaan: parameter mana yang bergerak searah dengan status tidak
-   layak. Angka lengkap ada di `metrics.json` bagian `pentingnya_fitur`.
+1. **Sebaran kelas target**: Suitable 489 (22,4%), Moderately 1.456 (66,6%), Unsuitable 241 (11,0%).
+2. **E.C vs SAR per kelas**: pemisahan jelas di sekitar batas USSL 750 dan 2.250 µS/cm, dengan rentang E.C kini mencapai **9.499 µS/cm**.
+3. **Korelasi Pearson terhadap `Unsuitable`**: `TDS` (0,74) dan `E.C` (0,74) tertinggi, diikuti `Cl` (0,69), `Na` (0,63), `Mg` (0,50), `Ca` (0,42), `SAR` (0,40). Ini pola korelasi, bukan sebab-akibat.
 
-Catatan wajib: korelasi bukan sebab-akibat. Grafik ini menunjukkan pola di data,
-bukan bukti bahwa satu parameter menyebabkan yang lain.
+### 4.3 Preprocessing, pencegahan leakage, dan revisi seleksi CV
 
-### 4.3 Preprocessing, pencegahan leakage, dan pembagian data
+- Pembagian **stratified 80/20 sebelum preprocessing**: **1.748 latih, 438 uji** (`random_state=42`, `stratify=y`).
+- Seluruh kolom label/turunan/musim (`Classification`, `Classification.1`, `Classification_RSC`, `target`, `RSC  meq  / L`, `RSC_meq_L`, `T.H`, `season`, `tahun`, `musim`, `sumber_data`) diblokir `KOLOM_TERLARANG`.
+- `SimpleImputer(strategy="median")` dan `StandardScaler` berada di dalam `Pipeline`, serta statistik referensi aplikasi (`median`, `p05–p95`) dan ambang zona ragu dihitung **murni dari 1.748 data latih (`Xtr`)**.
+- **Revisi aturan seleksi CV berbasis bukti**: pada dataset gabungan 2.186 baris, urutan lama *recall-first* memilih `Logistic Regression` hanya karena unggul **1 sampel** `Unsuitable` di CV (`189/193` vs `188/193`), namun menimbulkan **96 vs 8 kesalahan CV** (termasuk 50 alarm palsu `Unsuitable` dan 38 `Moderately → Suitable`). Karena itu urutan seleksi direvisi menjadi **`cv_macro_f1 → cv_recall_unsuitable → cv_precision_unsuitable → cv_accuracy → SKOR_KESEDERHANAAN`**, yang memilih **`Random Forest`**.
 
-- Pembagian **stratified 80/20 sebelum preprocessing**: 868 latih, 217 uji (`random_state = 42`, `stratify=y`).
-- Seluruh kolom label/turunan (`Classification`, `Classification.1`, `Classification_RSC`, `target`, `RSC  meq  / L`, `RSC_meq_L`, `T.H`, `season`, `tahun`) diblokir lewat `KOLOM_TERLARANG` di `src/model.py`.
-- Imputasi median (`SimpleImputer`) dan `StandardScaler` berada **di dalam** `Pipeline`, sehingga hanya dipelajari dari data latih (atau fold latih saat CV).
-- **Alternatif rancangan yang dibandingkan**:
-  - *Alternatif 1*: Memilih `Logistic Regression` secara manual karena punya koefisien linear, meskipun skor CV lebih rendah dan tidak memiliki zona ragu.
-  - *Alternatif 2 (dipilih)*: Menyeleksi model murni lewat **5-fold StratifiedKFold CV** pada data latih (`cv_recall_unsuitable` → `cv_macro_f1` → `cv_precision_unsuitable` → `cv_accuracy` → `SKOR_KESEDERHANAAN`), menjaga penjelasan pemicu per sampel lewat sensitivitas peluang untuk model non-linear, dan melengkapi aplikasi dengan zona ragu serta pemisahan batas fisik vs statistik.
+### 4.4 Perbandingan algoritma (E1, E2, E3 kronologis, dan E4 lintas musim)
 
-### 4.4 Perbandingan algoritma (E1, 12 fitur, seleksi berbasis CV)
+| Eksperimen | Model | CV Rec. Unsuit. | CV Macro-F1 | Akurasi Uji | Macro-F1 Uji | Rec. Unsuit. Uji | Salah Uji |
+|---|---|---:|---:|---:|---:|---:|---:|
+| E1 (12 fitur, 1.748/438) | baseline mayoritas | 0,0000 | 0,2665 | 0,6667 | 0,2667 | 0,0000 | 146 |
+| E1 (12 fitur, 1.748/438) | Logistic Regression | 0,9793 | 0,9269 | 0,9384 | 0,9197 | 0,9792 | 27 |
+| E1 (12 fitur, 1.748/438) | **Random Forest (AKTIF)** | **0,9741** | **0,9932** | **0,9954** | **0,9918** | **0,9583** | **2** |
+| E1 (12 fitur, 1.748/438) | Gradient Boosting (HistGB) | 0,9689 | 0,9917 | 0,9886 | 0,9789 | 0,8958 | 5 |
+| E2 (tanpa EC, SAR) | Logistic Regression | 0,9793 | 0,9217 | 0,9338 | 0,9159 | 0,9583 | 29 |
+| E2 (tanpa EC, SAR) | **Random Forest (CV E2)** | 0,9793 | **0,9942** | **0,9954** | **0,9918** | **0,9583** | **2** |
+| E2 (tanpa EC, SAR) | Gradient Boosting (HistGB) | 0,9689 | 0,9917 | 0,9909 | 0,9832 | 0,9167 | 4 |
+| E3 (2018–19 → 2020, 1.468/718) | Logistic Regression | — | — | 0,9304 | 0,9106 | 1,0000 | 50 |
+| E3 (2018–19 → 2020, 1.468/718) | **Random Forest** | — | — | **0,9986** | **0,9986** | **1,0000** | **1** |
+| E3 (2018–19 → 2020, 1.468/718) | Gradient Boosting (HistGB) | — | — | 0,9972 | 0,9961 | 0,9873 | 2 |
+| E4 (`pra → pasca`, 1.085/1.101) | Logistic Regression | — | — | 0,9328 | 0,9142 | 0,9632 | 74 |
+| E4 (`pra → pasca`, 1.085/1.101) | **Random Forest** | — | — | **0,9973** | **0,9956** | **0,9779** | **3** |
+| E4 (`pra → pasca`, 1.085/1.101) | Gradient Boosting (HistGB) | — | — | 0,9964 | 0,9941 | 0,9779 | 4 |
+| E4 (`pasca → pra`, 1.101/1.085) | Logistic Regression | — | — | 0,9355 | 0,9156 | 0,9714 | 70 |
+| E4 (`pasca → pra`, 1.101/1.085) | **Random Forest** | — | — | **0,9963** | **0,9936** | 0,9714 | **4** |
+| E4 (`pasca → pra`, 1.101/1.085) | Gradient Boosting (HistGB) | — | — | 0,9972 | 0,9954 | **0,9810** | 3 |
 
-| Model | CV recall Unsuitable | CV macro-F1 | Akurasi uji | Macro-F1 uji | Recall Unsuitable | Presisi Unsuitable |
-|---|---:|---:|---:|---:|---:|---:|
-| baseline mayoritas | 0,0000 | 0,2709 | 0,6820 | 0,2703 | 0,0000 | 0,0000 |
-| Logistic Regression | 0,9643 | 0,9231 | 0,9124 | 0,8869 | 1,0000 | 0,7000 |
-| **Random Forest (TERPILIH CV)** | **0,9643** | **0,9874** | **1,0000** | **1,0000** | **1,0000** | **1,0000** |
-| Gradient Boosting (HistGB) | 0,9643 | 0,9874 | 1,0000 | 1,0000 | 1,0000 | 1,0000 |
+### 4.5 Confusion matrix & analisis kesalahan model aktif (`Random Forest`)
 
-Catatan konfigurasi imbalance: `LogisticRegression` memakai `class_weight="balanced"` dan `RandomForestClassifier` memakai `class_weight="balanced_subsample"`, sedangkan `HistGradientBoostingClassifier` berjalan tanpa pembobotan kelas.
+- **Data uji E1 (438 sampel):** `Suitable` 98/98; `Moderately` 292/292; `Unsuitable` 46/48 (**2 salah**, presisi Unsuitable `1,0000`, recall `0,9583`).
+  1. `E.C=1705, SAR=25,8` (`Unsuitable → Moderately`): kelas sangat langka **`C3S4`** (hanya 2 baris di seluruh 2.186 sampel).
+  2. `E.C=2070, SAR=3,6` (`Unsuitable → Moderately`): **anomali label sumber** pasca-monsun 2018 (`MEDAK`, `sno=147`, tertulis `C4S2`).
+- **5-fold CV OOF (1.748 data latih):** `Suitable` 391/391; `Moderately` 1.161/1.164 (3 → Suitable); `Unsuitable` 188/193 (5 → Moderately). **Total 8 salah**, **0 salah fatal `Unsuitable → Suitable`**. Seluruh 8 kesalahan teridentifikasi: 4 anomali sumber (`EC=616, 828, 955, 1350`), 3 tepat di batas USSL (`EC=750` ×2, `EC=2250` ×1), dan 1 kelas langka `C3S4` (`EC=1846, SAR=22,4`).
+- **E3 kronologis 2020 (718 sampel):** **1 salah** (`EC=616, SAR=1,2` — anomali sumber #949).
+- **E4 lintas musim:** `pra → pasca` hanya **3 salah** dari 1.101 (`EC=2070` anomali, `EC=955` anomali, `C3S4` `EC=1705`), dan `pasca → pra` hanya **4 salah** dari 1.085 (3 anomali pra + 1 `C3S4`).
 
-### 4.5 Confusion matrix model aktif (`Random Forest`, CV & Uji)
+### 4.6 Ambang zona ragu & model tersimpan
 
-**Data uji (217 sampel — belum pernah dipakai saat seleksi):**
+- **Ambang zona ragu:** kuantil 15% keyakinan out-of-fold 5-fold CV pada 1.748 data latih `Random Forest` = **`0,9760`**.
+- **Artefak:** `models/model.joblib` berisi pipeline `SimpleImputer + RandomForestClassifier`, `fitur`, `ambang`, `kelas`, `median`, dan `statistik_latih` (`p05–p95` khusus `Xtr`).
+- **Permutation importance CV:** `E.C` (`0,1837`) dan `TDS` (`0,0786`) paling dominan.
 
-| Sebenarnya → / Prediksi ↓ | Suitable | Moderately | Unsuitable |
-|---|---|---|---|
-| Suitable | **48** | 0 | 0 |
-| Moderately | 0 | **148** | 0 |
-| Unsuitable | 0 | 0 | **21** |
+### 4.7 Kejujuran ilmiah
 
-**Validasi silang 5-fold OOF (868 data latih):** Suitable 189 benar (1 Moderately); Moderately 591 benar (2 Suitable, 1 Unsuitable); Unsuitable 81 benar (3 Moderately). Total 7 kesalahan di CV (`cv_accuracy = 0,9919`, `cv_recall_unsuitable = 0,9643`, `cv_precision_unsuitable = 0,9878`).
+Skor tinggi (`0,992–0,999`) tetap sebagian mencerminkan sifat deterministik label
+`CxSy` terhadap `E.C` dan `SAR`; uji **E2** (tanpa EC/SAR) tetap mencapai `0,992`
+karena informasi salinitas dan sodium tersimpan dalam `TDS` dan ion `Na/Ca/Mg`.
 
-### 4.6 Analisis kesalahan
+## Tahap 5–6. Prototipe, pengujian teknis, dan uji pengguna
 
-Pada model terpilih `Random Forest`:
-- Pada **217 data uji**, kesalahan berjumlah **0**.
-- Pada **5-fold CV data latih (868 sampel)**, terdapat **7 kesalahan** (3 sampel `Unsuitable` diprediksi `Moderately Suitable`, 2 sampel `Moderately Suitable` diprediksi `Suitable`, 1 `Moderately Suitable` diprediksi `Unsuitable`, dan 1 `Suitable` diprediksi `Moderately Suitable`).
-- Sebagai pembanding, **Logistic Regression** menghasilkan **19 kesalahan** pada 217 data uji (seluruhnya di kelas tengah: 10 ditebak `Suitable`, 9 ditebak `Unsuitable`; `test_precision_unsuitable = 0,7000`, `test_recall_unsuitable = 1,0000`) karena batas linear kesulitan mengikuti ambang tajam USSL pada `E.C` dan `SAR`.
+- Prototipe Streamlit 6 halaman (`app.py`) telah diperbarui menampilkan dataset **2.186 baris**, **E1–E4**, CM uji & CV OOF, 2 kesalahan uji + expander 8 kesalahan CV OOF, serta **Mode Uji Pengguna** yang teruji otomatis.
+- **`python -m pytest tests/ -v`:** **19/19 lulus** (termasuk `AppTest` 6 halaman + alur Mode Uji Pengguna end-to-end).
+- **`pyrefly check`:** **`0 errors`** pada seluruh 15 file Python.
+- **Uji 2 peserta nyata (belum dijalankan, tidak dikarang):** instrumen siap di `docs/06-instrumen-uji-pengguna.md` menggunakan ID anonim `P01`/`P02`.
 
-### 4.7 Alasan pemilihan `Random Forest` oleh CV dan catatan jujur skor 1,000
+### Yang harus dilengkapi kelompok
+1. Jalankan uji 2 peserta nyata secara anonim (`P01`, `P02`), isi tabel di `docs/06-instrumen-uji-pengguna.md` dan Tabel IV–V laporan Word, lalu lakukan minimal 1 revisi pascauji.
+2. Lengkapi refleksi individu (200–300 kata/anggota) dan *peer assessment* di `docs/08-refleksi-dan-peer-assessment.md`.
+3. Konfirmasi kolom `Nama / NPM` untuk 3 baris kegiatan 19 Desember pada `docs/05-logbook.md`.
+4. Commit dan push seluruh perubahan ke GitHub sebelum demo UAS.
 
-`Random Forest` terpilih secara otomatis dari 5-fold `StratifiedKFold` CV pada data latih: unggul atas `Logistic Regression` di `cv_macro_f1` (`0,9874` vs `0,9231`) dan `cv_precision_unsuitable` (`0,9878` vs `0,7714`), serta menang atas `HistGradientBoosting` (yang skor CV-nya seri) pada tie-breaker kesederhanaan model.
-
-**Kejujuran ilmiah**: skor uji `1,0000` pada `Random Forest` dan `Gradient Boosting` **bukan bukti keajaiban model**, melainkan bukti bahwa label bawaan `CxSy` USSL adalah fungsi deterministik dari `E.C` dan `SAR`, sehingga model berbasis pohon langsung memetakan ambang batas tersebut. Untuk menjaga fitur penjelasan per sampel tetap berjalan pada model non-linear, `src/predict.py` menghitung sensitivitas peluang setiap fitur terhadap median data latih.
-
-### 4.8 Uji kebocoran label (E2, tanpa `E.C` dan `SAR`)
-
-| Eksperimen | Model | CV recall Unsuitable | CV macro-F1 | Akurasi uji | Macro-F1 uji | Recall Unsuitable |
-|---|---|---:|---:|---:|---:|---:|
-| E1 (12 fitur) | Logistic Regression | 0,9643 | 0,9231 | 0,9124 | 0,8869 | 1,0000 |
-| E2 (tanpa EC, SAR) | Logistic Regression | 0,9643 | 0,9129 | 0,9078 | 0,8828 | 1,0000 |
-| E1 (12 fitur) | Random Forest (terpilih CV E1) | 0,9643 | 0,9874 | 1,0000 | 1,0000 | 1,0000 |
-| E2 (tanpa EC, SAR) | Random Forest | 0,9643 | 0,9852 | 1,0000 | 1,0000 | 1,0000 |
-| E2 (tanpa EC, SAR) | Gradient Boosting (terpilih CV E2) | 0,9643 | 0,9874 | 1,0000 | 1,0000 | 1,0000 |
-
-Selisih antara E1 dan E2 sangat kecil (`0,0000` pada uji RF, `0,0041` pada uji LR). Ini membuktikan sinyal salinitas dan sodium sudah terbaca dari fitur lain: `TDS` berkorelasi erat dengan `E.C` (sekitar `0,64 × EC`), sedangkan `Na`, `Ca`, dan `Mg` membawa informasi pembentuk `SAR`.
-
-### 4.9 Ambang zona ragu
-
-Kuantil 15% dari keyakinan out-of-fold CV pada **data latih** untuk model aktif `Random Forest` = **0,9644**. Di bawah ambang itu, aplikasi menolak memaksa jawaban tegas dan menyarankan uji laboratorium. Ambang tidak pernah dihitung dari data uji.
-
-### 4.10 Model tersimpan
-
-`models/model.joblib` berisi pipeline lengkap (`SimpleImputer` + `RandomForestClassifier`), `model_nama`, daftar 12 fitur, ambang ragu (`0,9644`), urutan kelas, dan median tiap fitur. Prediksi di aplikasi memakai objek pipeline yang sama tanpa penskalaan manual.
-
-## Tahap 5. Penyesuaian website
-
-Yang berubah dari versi sebelumnya:
-
-| Bagian | Sebelum | Sesudah |
-|---|---|---|
-| Navigasi | 4 tab dalam satu halaman, diawali halaman pembuka terpisah | **6 halaman** di rel kiri: Beranda, Prediksi, Analisis, Riwayat, Evaluasi Model, Tentang |
-| Riwayat | tidak ada | setiap prediksi tersimpan di `history.csv`, bisa dicari, disaring, diunduh, dan dihapus |
-| Metrik | tabel E1/E2 mencampur 4 model tanpa penanda | empat kartu metrik khusus model aktif, tabel pembanding berkolom status AKTIF/pembanding |
-| Analisis kesalahan | memakai angka Random Forest (0 salah) padahal model aktif LR (19 salah) | dihitung per model; halaman menampilkan hasil model aktif (`0 dari 217` untuk `random_forest`, `19 dari 217` untuk pembanding `logistic_regression`) |
-| Form input | 8 kolom (Temperatur, TDS, TSS, pH, BOD, COD, DO, CurahHujan) | **12 kolom**: pH, EC, TDS, SAR, Na, Ca, Mg, K, Cl, HCO3, CO3, SO4, lengkap dengan satuan |
-| Kategori hasil | aman / perlu perhatian / tidak layak | **Suitable / Moderately Suitable / Unsuitable** |
-| Prediksi | model lama (dataset Jatim) | model baru, dibaca dari `models/model.joblib` |
-| Penjelasan pemicu | berbasis DO/BOD/COD | berbasis EC, TDS, SAR, Na, Ca, Mg |
-| Keterangan alat ukur | tidak ada | **ditambahkan**: EC meter, pH meter, dan uji laboratorium untuk ion |
-| Batasan penggunaan | ada | diperbarui: asal data India, label melingkar, kelas Unsuitable kecil |
-
-Semua 6 halaman terhubung ke `models/model.joblib` dan `metrics.json` terbaru secara dinamis (terverifikasi otomatis dengan `AppTest`).
-
-## Tahap 6. Pengujian dan dokumentasi
-
-### 6.1 Uji teknis (sudah dijalankan)
-
-| Uji | Hasil |
-|---|---|
-| `pytest tests/ -q` | **15 lulus** (9 prediksi/validasi/anti-leakage, 6 riwayat) |
-| Verifikasi Streamlit `AppTest` | **6 halaman lulus** (Beranda, Prediksi, Analisis, Riwayat, Evaluasi Model, Tentang) dengan model aktif `random_forest` dan ambang `0,964` |
-| Halaman publik `https://air.pantaikito.site` | **HTTP 200** |
-| Jumlah kolom input di halaman | **12** (dihitung dari DOM, bukan dari kode) |
-| Klik "Cek kondisi air" dengan nilai default | keluar hasil prediksi dan 3 pemicu teratas, tersimpan ke Riwayat |
-| Tab Eksplorasi / Performa / Tentang | terbuka tanpa galat (dicek teks halaman untuk `KeyError`/`Traceback`) |
-| Unggah CSV 3 baris | 2 diproses, 1 ditolak: pH 15,5 di luar batas wajar 0-14 |
-| Portabilitas zip | folder disalin ke direktori lain, `python -m src.model` jalan dan menulis artefak di folder salinan |
-
-### 6.2 Uji pengguna (belum dijalankan, dan tidak dikarang)
-
-Instrumen lengkap ada di `06-instrumen-uji-pengguna.md`: 5 tugas, lembar pencatatan
-2 peserta, dan tabel revisi. Kelompok harus mengisi sendiri setelah peserta nyata
-mencoba. Aplikasi sudah punya mode uji pengguna di sidebar yang mencatat durasi per
-skenario ke `usertest_log.csv` tanpa data pribadi.
-
-### 6.3 Yang harus dilengkapi kelompok
-
-1. Isi nama dan NPM di tab Tentang (masih placeholder).
-2. Jalankan uji 2 peserta, isi tabel, lakukan minimal 1 revisi, catat sebelum-sesudah.
-3. Sunting PPT yang sudah dibuat (`AquaCheck-Presentasi.pptx`) dengan nama anggota.
-4. Pastikan logbook harian diisi sampai hari presentasi.
-
-## Keterbatasan dan referensi
-
-### Keterbatasan yang harus disebut saat presentasi
-
-1. Data berasal dari **air tanah Telangana, India** (pra-monsun **2018, 2019, dan 2020**),
-   **bukan air sungai Indonesia**. Generalisasi ke air Indonesia belum diuji, dan
-   dataset Indonesia yang memuat EC dan SAR hanya 58 sampel.
-2. Target tiga kategori (`Suitable`, `Moderately Suitable`, `Unsuitable`) adalah
-   **pengelompokan buatan kelompok** atas label `CxSy` USSL, sedangkan label `CxSy`
-   diturunkan dari EC (kecocokan 99,45% dengan 6 ketidaksesuaian) dan SAR (91,80%
-   terhadap ambang tetap dengan 89 ketidaksesuaian), sehingga model dengan fitur
-   lengkap sebagian mereproduksi aturan standar.
-3. Kelas Unsuitable hanya 105 baris (9,7%; 21 sampel di data uji), sehingga angka
-   recall 1,000 mudah berubah kalau split diacak ulang.
-4. `HistGradientBoostingClassifier` pada eksperimen perbandingan berjalan tanpa
-   pembobotan kelas (`class_weight`), berbeda dari `LogisticRegression` dan
-   `RandomForestClassifier`.
-5. Aplikasi tidak mengukur apa pun. Ia hanya menafsirkan angka yang dimasukkan.
-6. Dua peserta uji bukan bukti dampak, hanya uji kegunaan awal.
-7. Ini bukan sertifikasi kelayakan. Keputusan penting tetap perlu uji laboratorium.
-
-### Referensi
+## Referensi
 
 1. Richards, L. A. (Ed.). (1954). *Diagnosis and Improvement of Saline and Alkali Soils*. USDA Agriculture Handbook No. 60.
 2. Zubair, S. *Telangana Ground Water Quality Data* (`water_data 1.xlsx`, CC0 Public Domain). Kaggle.
-3. Pedregosa, F., et al. (2011). *Scikit-learn: Machine Learning in Python*. Journal of Machine Learning Research, 12, 2825–2830.
-4. Anderson, L. W., & Krathwohl, D. R. (Eds.). (2001). *A Taxonomy for Learning, Teaching, and Assessing*. Longman.
-5. Mezirow, J. (1991). *Transformative Dimensions of Adult Learning*. Jossey-Bass.
+3. Garladinne, S. P. *Water Quality Data [Telangana Groundwater]* (CC0 Public Domain). Kaggle.
+4. Pedregosa, F., et al. (2011). *Scikit-learn: Machine Learning in Python*. JMLR, 12, 2825–2830.
+5. Anderson, L. W., & Krathwohl, D. R. (Eds.). (2001). *A Taxonomy for Learning, Teaching, and Assessing*. Longman.
+6. Mezirow, J. (1991). *Transformative Dimensions of Adult Learning*. Jossey-Bass.

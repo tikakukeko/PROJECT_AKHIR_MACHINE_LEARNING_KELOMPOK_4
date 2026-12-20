@@ -46,6 +46,7 @@ def test_cari_menyaring_label_dan_teks():
     history.simpan(MEDIAN, HASIL)
     history.simpan(MEDIAN, dict(HASIL, label="unsuitable"), sumber="csv")
     assert len(history.cari(label=["unsuitable"])) == 1
+    assert history.cari(label=[]) == []
     assert len(history.cari("csv")) == 1
     assert len(history.cari("tidak-ada-yang-cocok")) == 0
 

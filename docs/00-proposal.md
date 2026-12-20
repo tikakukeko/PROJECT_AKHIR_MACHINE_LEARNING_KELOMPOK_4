@@ -3,9 +3,9 @@
 - **Judul Project**: **AquaCheck** — Klasifikasi Kondisi Air untuk Irigasi Berbasis Machine Learning dengan Penjelasan Pemicu dan Zona Ragu
 - **Semester / Kelompok**: V / 3 Mahasiswa (Informatika, Fakultas Teknik, Universitas Bengkulu)
 - **Anggota / NPM**:
-  1. `[Isi Nama Lengkap Anggota 1]` — `[NPM]` (Peran: Data & Masalah)
-  2. `[Isi Nama Lengkap Anggota 2]` — `[NPM]` (Peran: Model & Evaluasi)
-  3. `[Isi Nama Lengkap Anggota 3]` — `[NPM]` (Peran: Produk & Pengguna)
+  1. Atikah Putri Utami — `G1A024027` (Peran: Data & Masalah)
+  2. Aulia Afdal Hafidzah — `G1A024029` (Peran: Model & Evaluasi)
+  3. Ali Akbar Bermano — `G1A024041` (Peran: Produk, Sistem & Pengguna)
 
 | Komponen Proposal | Isian Kelompok |
 |---|---|

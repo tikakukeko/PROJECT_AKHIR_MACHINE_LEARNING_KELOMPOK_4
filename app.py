@@ -8,6 +8,7 @@ yang ditulis di kode ini.
 import json
 import os
 from datetime import datetime, timezone
+from typing import Any
 
 import matplotlib
 matplotlib.use("Agg")
@@ -21,7 +22,8 @@ from src.data import (LABEL, NAMA_AWAM, PERTANYAAN, SATUAN, URUTAN_KELAS,
 from src.predict import muat_model, prediksi
 from src.scenarios import daftar_skenario
 from src import history, ui
-from src.usertest import catat, baca as baca_uji
+from src.usertest import (catat, baca as baca_uji, ringkas as ringkas_uji,
+                          ke_csv as ke_csv_uji, hapus_semua as hapus_uji)
 from src.validate import validasi
 from src.paths import METRIK as _METRIK, ROOT
 
@@ -98,12 +100,20 @@ def baris_aktif(m):
                 if h["model"] == m["model_dipakai"]["nama"])
 
 
-art = None
-try:
-    art = muat_model()
-except FileNotFoundError:
-    st.error("Model belum tersedia. Jalankan `python -m src.model` lalu muat ulang halaman.")
-    st.stop()
+def _muat_artefak() -> dict[str, Any]:
+    try:
+        return muat_model()
+    except FileNotFoundError:
+        st.error("Model belum tersedia. Jalankan `python -m src.model` lalu muat ulang halaman.")
+        st.stop()
+    except (TypeError, ValueError, OSError) as err:
+        st.error(f"Model tidak kompatibel dengan versi library lokal ({err}). "
+                 "Jalankan `python -m src.model` lalu muat ulang halaman.")
+        st.stop()
+    raise SystemExit(1)
+
+
+art: dict[str, Any] = _muat_artefak()
 
 M = metrik()
 AKTIF = baris_aktif(M) if M else None
@@ -116,6 +126,19 @@ def pergi(nama):
     st.session_state["nav"] = nama
 
 
+def muat_skenario_cb(skenario):
+    """Muat sampel skenario ke state formulir dan pindah ke Prediksi lewat callback."""
+    st.session_state["nilai"] = dict(skenario["nilai"])
+    for f, v in skenario["nilai"].items():
+        st.session_state[f"in_{f}"] = float(v)
+    st.session_state["kode_skenario"] = skenario["kode"]
+    st.session_state["jawaban"] = skenario["jawaban"]
+    st.session_state["mulai"] = datetime.now(timezone.utc)
+    st.session_state["hasil"] = None
+    st.session_state["uji_tersimpan"] = False
+    st.session_state["nav"] = "Prediksi"
+
+
 # ------------------------------------------------------------------ rel kiri
 with st.sidebar:
     st.markdown(
@@ -125,37 +148,49 @@ with st.sidebar:
         "Water Quality ML</div>", unsafe_allow_html=True)
     halaman = st.radio("Navigasi", NAV, key="nav", label_visibility="collapsed")
     st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
-    if AKTIF:
+    if M and AKTIF:
         st.caption(f"Model aktif: {M['model_dipakai']['nama'].replace('_', ' ')} · "
                    f"{M['dataset']['ringkas']['n_baris']} sampel")
     st.divider()
     with st.expander("Mode uji pengguna"):
-        st.caption("Mencatat pilihan peserta ke CSV lokal, tanpa data pribadi.")
+        st.caption("Mencatat pilihan peserta & durasi ke CSV lokal, tanpa data pribadi.")
         mode_uji = st.toggle("Aktifkan mode uji", key="mode_uji")
         if mode_uji:
-            peserta = st.text_input("ID peserta", value="P01", max_chars=8)
+            st.text_input("ID peserta", value="P01", max_chars=8, key="uji_peserta")
             skenario_uji = daftar_skenario()
             pilihan_skenario = [f"{s['kode']}: {s['nama']}" for s in skenario_uji]
-            pilih = st.selectbox("Skenario", pilihan_skenario)
-            aktif = skenario_uji[pilihan_skenario.index(pilih)]
-            if st.button("Muat sampel skenario", key="muat_skenario"):
-                st.session_state["nilai"] = aktif["nilai"]
-                st.session_state["kode_skenario"] = aktif["kode"]
-                st.session_state["jawaban"] = aktif["jawaban"]
-                st.session_state["mulai"] = datetime.now(timezone.utc)
-                st.session_state["hasil"] = None
-                st.session_state["nav"] = "Prediksi"
+            pilih = st.selectbox("Skenario", pilihan_skenario, key="uji_pilih_skenario")
+            aktif_skenario = skenario_uji[pilihan_skenario.index(pilih)]
+            st.button("Muat sampel skenario", key="muat_skenario",
+                      on_click=muat_skenario_cb, args=(aktif_skenario,),
+                      use_container_width=True)
             if st.session_state.get("kode_skenario"):
                 st.caption(f"Skenario {st.session_state['kode_skenario']} termuat. "
                            "Jawaban sebenarnya tidak ditampilkan.")
-            st.caption(f"Catatan tersimpan: {len(baca_uji())} baris.")
+            ru = ringkas_uji()
+            st.caption(f"Catatan tersimpan: {ru['total']} baris ({ru['n_peserta']} peserta).")
+            if ru["total"] > 0:
+                rata_teks = f"{angka_id(ru['rata_detik'], 1)} dtk" if ru["rata_detik"] is not None else "-"
+                st.caption(
+                    f"Efektivitas awal: ketepatan {ru['benar']}/{ru['total']} "
+                    f"({angka_id(ru['ketepatan'] * 100, 1)}%), rata-rata {rata_teks}."
+                )
+                st.caption("Sampel kecil hanya untuk uji kegunaan awal, bukan bukti dampak luas.")
+                st.download_button("Unduh log uji (CSV)", ke_csv_uji(),
+                                   file_name="usertest_log.csv", mime="text/csv",
+                                   use_container_width=True)
+                yakin_uji = st.checkbox("Konfirmasi reset log uji", key="yakin_reset_uji")
+                if st.button("Reset log uji", disabled=not yakin_uji, use_container_width=True):
+                    hapus_uji()
+                    st.session_state["uji_tersimpan"] = False
+                    st.rerun()
     st.caption("Perkiraan berbasis data, bukan sertifikasi. Keputusan penting "
                "tetap perlu uji laboratorium.")
 
 
 # ------------------------------------------------------------------- beranda
 def halaman_beranda():
-    if not M:
+    if not M or not AKTIF:
         st.error("Berkas metrik belum ada. Jalankan `python -m src.model` lebih dulu.")
         return
     s = statistik_data()
@@ -195,7 +230,7 @@ def halaman_beranda():
                  f"{angka_id(AKTIF['test_recall_unsuitable'], 3)}.")
 
     ui.pemisah()
-    st.markdown("### Sebaran kategori pada data latih")
+    st.markdown("### Sebaran kategori pada dataset")
     kol = st.columns(len(URUTAN_KELAS))
     for i, k in enumerate(URUTAN_KELAS):
         n = s["sebaran_target"].get(k, 0)
@@ -203,9 +238,9 @@ def halaman_beranda():
         kol[i].markdown(
             f"<div class='aq-stat'><div class='n' style='color:{WARNA[k]}'>{n}</div>"
             f"<div class='l'>{LABEL_PENDEK[k]}</div>"
-            f"<div class='k'>{angka_id(pct, 1)}% dari data latih</div></div>",
+            f"<div class='k'>{angka_id(pct, 1)}% dari total dataset</div></div>",
             unsafe_allow_html=True)
-    st.caption("Angka di atas dibaca dari metrics.json, bukan ditulis di kode.")
+    st.caption("Angka di atas dibaca dari dataset final & metrics.json, bukan ditulis di kode.")
 
 
 # ------------------------------------------------------------------ prediksi
@@ -234,7 +269,8 @@ def halaman_prediksi():
                "sebagai desimal, sedangkan hasil dan tabel memakai koma.")
 
     if st.button("Cek kondisi air", type="primary"):
-        galat, peringatan = validasi(nilai, statistik_data(), art["fitur"])
+        stat_latih = art.get("statistik_latih") or statistik_data()
+        galat, peringatan = validasi(nilai, stat_latih, art["fitur"])
         for g in galat:
             st.error(g)
         for p in peringatan:
@@ -322,6 +358,7 @@ def halaman_prediksi():
             for s in ("top", "right"):
                 ax.spines[s].set_visible(False)
             st.pyplot(fig)
+            plt.close(fig)
             st.caption("Pengaruh ini pola dari data, bukan bukti sebab-akibat, dan bukan "
                        "pengganti uji laboratorium.")
         else:
@@ -330,16 +367,32 @@ def halaman_prediksi():
 
         if st.session_state.get("mode_uji") and st.session_state.get("kode_skenario"):
             st.divider()
-            pilihan = st.radio("Catat keputusan peserta:", list(JUDUL_HASIL.values()),
-                               horizontal=True)
-            catatan = st.text_input("Catatan pengamat (opsional)", max_chars=120)
-            if st.button("Simpan catatan uji"):
+            st.markdown(f"#### Pencatatan uji pengguna — Skenario {st.session_state['kode_skenario']}")
+            opsi_uji = list(JUDUL_HASIL.values()) + ["Perlu uji laboratorium (zona ragu)"]
+            pilihan = st.radio("Catat keputusan peserta:", opsi_uji, horizontal=True,
+                               key="uji_pilihan_keputusan")
+            catatan = st.text_input("Catatan pengamat (opsional)", max_chars=120,
+                                    key="uji_catatan_pengamat")
+            if st.session_state.get("uji_tersimpan"):
+                st.info("Catatan untuk skenario ini sudah tersimpan. Pilih skenario berikutnya "
+                        "di Mode uji pengguna (sidebar) untuk melanjutkan.")
+            elif st.button("Simpan catatan uji", key="simpan_catatan_uji"):
                 kode = st.session_state["kode_skenario"]
                 jawaban = st.session_state.get("jawaban")
-                kunci = [k for k, v in JUDUL_HASIL.items() if v == pilihan][0]
-                catat(peserta, kode, st.session_state.get("mulai", datetime.now(timezone.utc)),
-                      pilihan, hasil["label"], kunci == jawaban, catatan)
-                st.success("Catatan peserta tersimpan.")
+                id_peserta = st.session_state.get("uji_peserta", "P01")
+                kunci = next((k for k, v in JUDUL_HASIL.items() if v == pilihan), "ragu")
+                tersimpan = catat(
+                    id_peserta,
+                    kode,
+                    st.session_state.get("mulai", datetime.now(timezone.utc)),
+                    pilihan,
+                    hasil["label"],
+                    kunci == jawaban,
+                    catatan,
+                )
+                st.session_state["uji_tersimpan"] = True
+                st.success(f"Catatan peserta {id_peserta} ({kode}) tersimpan "
+                           f"(durasi {tersimpan['detik']} detik).")
 
     st.divider()
     with st.expander("Unggah CSV untuk banyak sampel sekaligus"):
@@ -361,11 +414,11 @@ def halaman_prediksi():
                     st.error("Berkas kosong, tidak ada baris untuk diproses.")
                 else:
                     baris_hasil = []
-                    for i, r in masuk.iterrows():
+                    for nomor, (_, r) in enumerate(masuk.iterrows(), start=1):
                         isi = {f: r.get(f) for f in art["fitur"]}
                         galat, _ = validasi(isi, fitur=art["fitur"])
                         if galat:
-                            baris_hasil.append({"baris": i + 1, "hasil": "tidak dihitung",
+                            baris_hasil.append({"baris": nomor, "hasil": "tidak dihitung",
                                                 "keyakinan": "", "alasan": "; ".join(galat)[:160]})
                         else:
                             bersih = {f: float(r[f]) for f in art["fitur"]}
@@ -373,12 +426,14 @@ def halaman_prediksi():
                             if simpan_batch:
                                 history.simpan(bersih, h, sumber="csv")
                             baris_hasil.append({
-                                "baris": i + 1,
+                                "baris": nomor,
                                 "hasil": "perlu uji lab" if h["ragu"]
                                          else LABEL_PENDEK[h["label"]],
                                 "keyakinan": f"{h['keyakinan']*100:.0f}%",
-                                "alasan": ", ".join(NAMA_AWAM.get(p["fitur"], p["fitur"])
-                                                    for p in h["pemicu"]) or "-",
+                                "alasan": ", ".join(
+                                    NAMA_AWAM.get(str(p["fitur"]), str(p["fitur"]))
+                                    for p in h["pemicu"]
+                                ) or "-",
                             })
                     keluaran = pd.DataFrame(baris_hasil)
                     st.dataframe(keluaran, hide_index=True, use_container_width=True)
@@ -393,11 +448,12 @@ def halaman_prediksi():
 
 # ------------------------------------------------------------------ analisis
 def halaman_analisis():
-    ui.kepala("Analisis data", "Tiga grafik dari data latih, masing-masing menjawab satu "
+    ui.kepala("Analisis data", "Tiga grafik dari dataset final, masing-masing menjawab satu "
                                "pertanyaan.")
     df = data_latih()
     s = statistik_data()
-    st.caption(f"{s['n_baris']} sampel air tanah Telangana, India (pra-monsun 2018, 2019, "
+    stat_latih: dict[str, Any] = art.get("statistik_latih") or s
+    st.caption(f"{s['n_baris']} sampel air tanah Telangana, India (pra & pasca-monsun 2018, 2019, "
                f"dan 2020; bukan air sungai Indonesia). Sebaran: " +
                ", ".join(f"{LABEL_PENDEK[k]} {v}" for k, v in s["sebaran_target"].items()) + ".")
 
@@ -412,6 +468,7 @@ def halaman_analisis():
         for sp in ("top", "right"):
             ax.spines[sp].set_visible(False)
         st.pyplot(fig)
+        plt.close(fig)
         st.caption("Menjawab: seberapa seimbang kelasnya. Moderately Suitable mendominasi, "
                    "Unsuitable hanya sekitar sepersepuluh data.")
     with kanan:
@@ -426,20 +483,23 @@ def halaman_analisis():
         ax.legend(fontsize=7)
         ax.tick_params(labelsize=8)
         st.pyplot(fig)
+        plt.close(fig)
         st.caption("Menjawab: apakah EC dan SAR memisahkan kelas. Sampel Unsuitable bergerak "
                    "ke kanan atas, ke salinitas dan sodium tinggi.")
 
     fig, ax = plt.subplots(figsize=(8, 3.2))
     kol = ["E.C", "SAR", "TDS", "Na", "Cl", "pH", "HCO3", "SO4"]
     kor = df[kol].corrwith((df["target"] == "unsuitable").astype(int))
-    ax.bar([NAMA_AWAM.get(k, k) for k in kol], kor.values,
-           color=["#A3231B" if v > 0 else "#146C94" for v in kor.values])
+    kor_vals = kor.to_numpy(dtype=float)
+    ax.bar([NAMA_AWAM.get(k, k) for k in kol], kor_vals,
+           color=["#A3231B" if v > 0 else "#146C94" for v in kor_vals])
     ax.axhline(0, color="#0B2233", lw=.8)
     ax.tick_params(axis="x", labelrotation=18, labelsize=7.5)
     ax.set_ylabel("korelasi dengan Unsuitable")
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
     st.pyplot(fig)
+    plt.close(fig)
     st.caption("Menjawab: parameter mana yang bergerak searah dengan status tidak layak. "
                "Ini korelasi, bukan sebab-akibat.")
 
@@ -447,8 +507,8 @@ def halaman_analisis():
         st.markdown("### Posisi pengukuran terakhir Anda")
         banding = [{"parameter": NAMA_AWAM.get(f, f),
                     "nilai Anda": round(st.session_state["nilai_terakhir"][f], 2),
-                    "median data": round(s["median"][f], 2),
-                    "persentil 5-95": f"{s['p05'][f]:g} - {s['p95'][f]:g}"}
+                    "median data latih": round(stat_latih["median"][f], 2),
+                    "persentil 5-95 latih": f"{stat_latih['p05'][f]:g} - {stat_latih['p95'][f]:g}"}
                    for f in art["fitur"]]
         st.dataframe(pd.DataFrame(banding), hide_index=True, use_container_width=True)
     else:
@@ -516,15 +576,15 @@ def halaman_riwayat():
 def halaman_evaluasi():
     ui.kepala("Evaluasi model", "Angka di halaman ini hanya untuk model yang dipakai "
                                  "aplikasi. Model pembanding ditandai terpisah.")
-    if not M:
+    if not M or not AKTIF:
         st.error("Berkas metrik belum ada. Jalankan `python -m src.model` lebih dulu. "
                  "Halaman ini tidak menampilkan angka apa pun sebelum itu.")
         return
 
     nama_aktif = M["model_dipakai"]["nama"]
     st.caption(f"Model aktif: **{nama_aktif.replace('_', ' ')}**, dilatih dari "
-               f"{M['dataset']['ringkas']['n_baris']} sampel, diuji pada "
-               f"{AKTIF['n_uji']} sampel yang tidak dipakai saat latihan.")
+               f"{AKTIF['n_latih']} sampel latih (dari {M['dataset']['ringkas']['n_baris']} "
+               f"total sampel), diuji pada {AKTIF['n_uji']} sampel yang tidak dipakai saat latihan.")
 
     kol = st.columns(4)
     for i, (label, nilai) in enumerate([
@@ -539,8 +599,11 @@ def halaman_evaluasi():
 
     st.markdown("#### Perbandingan algoritma")
     baris = []
-    for kunci, nama_eksperimen in [("E1_semua_fitur", "E1 (12 fitur)"),
-                                   ("E2_tanpa_ec_sar", "E2 (tanpa EC dan SAR)")]:
+    daftar_eksp = [("E1_semua_fitur", "E1 (12 fitur)"),
+                   ("E2_tanpa_ec_sar", "E2 (tanpa EC dan SAR)")]
+    if M.get("E3_kronologis_2018_2019_ke_2020"):
+        daftar_eksp.append(("E3_kronologis_2018_2019_ke_2020", "E3 (kronologis 2018-2019 → 2020)"))
+    for kunci, nama_eksperimen in daftar_eksp:
         for h in M[kunci]["hasil"]:
             baris.append({
                 "status": "AKTIF" if (kunci == "E1_semua_fitur" and h["model"] == nama_aktif)
@@ -553,34 +616,75 @@ def halaman_evaluasi():
                 "macro-F1 uji": angka_id(h["test_macro_f1"], 3),
                 "recall Unsuitable": angka_id(h["test_recall_unsuitable"], 3),
             })
+    if M.get("E4_lintas_musim"):
+        for sub_key, label_e4 in [
+            ("pra_ke_pasca", "E4 (pra → pasca-monsun)"),
+            ("pasca_ke_pra", "E4 (pasca → pra-monsun)"),
+        ]:
+            sub = M["E4_lintas_musim"].get(sub_key)
+            if not sub:
+                continue
+            for h in sub["hasil"]:
+                baris.append({
+                    "status": "pembanding",
+                    "eksperimen": label_e4,
+                    "model": h["model"].replace("_", " "),
+                    "CV recall Unsuitable": angka_id(h.get("cv_recall_unsuitable", 0.0), 3),
+                    "CV macro-F1": angka_id(h["cv_macro_f1"], 3),
+                    "akurasi": angka_id(h["test_accuracy"], 3),
+                    "macro-F1 uji": angka_id(h["test_macro_f1"], 3),
+                    "recall Unsuitable": angka_id(h["test_recall_unsuitable"], 3),
+                })
     st.dataframe(pd.DataFrame(baris), hide_index=True, use_container_width=True)
     st.caption("Baris bertanda AKTIF adalah model yang memprediksi di halaman Prediksi. "
-               "Baris pembanding hanya untuk perbandingan, bukan angka yang dipakai aplikasi.")
+               "E3 menguji pembagian kronologis (2018–2019 → 2020) dan E4 menguji lintas musim "
+               "(pra-monsun ↔ pasca-monsun).")
 
     kiri, kanan = st.columns([1, 1.1], gap="large")
     with kiri:
         st.markdown("#### Confusion matrix model aktif")
         pendek = [LABEL_PENDEK[k] for k in URUTAN_KELAS]
+        st.caption(f"Data uji ({AKTIF['n_uji']} sampel):")
         st.dataframe(pd.DataFrame(AKTIF["confusion"], index=pendek, columns=pendek),
                      use_container_width=True)
+        if AKTIF.get("cv_confusion"):
+            st.caption(f"Validasi silang 5-fold OOF ({AKTIF['n_latih']} data latih):")
+            st.dataframe(pd.DataFrame(AKTIF["cv_confusion"], index=pendek, columns=pendek),
+                         use_container_width=True)
         st.caption("Baris sebenarnya, kolom hasil tebakan.")
     with kanan:
         st.markdown("#### Analisis kesalahan")
-        st.write(f"{AKTIF['n_salah']} dari {AKTIF['n_uji']} sampel uji salah.")
+        cv_n_salah = AKTIF.get("cv_n_salah", 0)
+        st.write(f"Data uji: **{AKTIF['n_salah']} dari {AKTIF['n_uji']}** sampel salah. "
+                 f"Validasi silang 5-fold (OOF latih): **{cv_n_salah} dari {AKTIF['n_latih']}** sampel salah.")
         contoh = AKTIF["contoh_salah"]
+        cv_contoh = AKTIF.get("cv_contoh_salah", [])
         if contoh:
             kolom = ["sebenarnya", "prediksi"] + [f for f in art["fitur"]
                                                   if f in ("E.C", "SAR", "pH", "TDS")]
             tabel = pd.DataFrame(contoh).head(5)
             st.dataframe(tabel[[c for c in kolom if c in tabel.columns]],
                          hide_index=True, use_container_width=True)
-            st.caption(f"Menampilkan {min(5, len(contoh))} dari {len(contoh)} sampel salah.")
-            st.caption("Pola: kesalahan ada di batas antara Moderately Suitable dan kelas "
-                       "tetangganya, ketika EC atau SAR berada tepat di ambang C3/C4 atau S2/S3.")
+            st.caption(f"Menampilkan {min(5, len(contoh))} dari {AKTIF['n_salah']} sampel salah uji.")
+            if cv_contoh:
+                with st.expander(f"Lihat contoh kesalahan 5-fold CV OOF ({cv_n_salah} dari {AKTIF['n_latih']})"):
+                    tabel_cv = pd.DataFrame(cv_contoh).head(10)
+                    st.dataframe(tabel_cv[[c for c in kolom if c in tabel_cv.columns]],
+                                 hide_index=True, use_container_width=True)
+                    st.caption("Mayoritas kesalahan berada di batas ambang C2/C3 (EC ≈ 750), C3/C4 "
+                               "(EC ≈ 2250), atau anomali pelabelan pada dataset sumber.")
         else:
-            st.caption("Tidak ada kesalahan pada data uji. Catatan: hal ini terjadi karena "
-                       "label CxSy memang diturunkan dari EC dan SAR, bukan bukti bahwa model "
-                       "menemukan pola baru di luar aturan standar.")
+            st.caption(f"Tidak ada kesalahan pada {AKTIF['n_uji']} data uji karena label CxSy diturunkan "
+                       "dari EC dan SAR, bukan bukti bahwa model menemukan pola baru di luar aturan standar.")
+            if cv_contoh:
+                kolom = ["sebenarnya", "prediksi"] + [f for f in art["fitur"]
+                                                      if f in ("E.C", "SAR", "pH", "TDS")]
+                tabel_cv = pd.DataFrame(cv_contoh).head(7)
+                st.dataframe(tabel_cv[[c for c in kolom if c in tabel_cv.columns]],
+                             hide_index=True, use_container_width=True)
+                st.caption("Contoh kesalahan pada 5-fold CV OOF data latih: mayoritas berada di "
+                           "sekitar batas ambang C2/C3 (EC ≈ 750) atau C3/C4 (EC ≈ 2250) serta "
+                           "anomali pelabelan pada dataset sumber.")
 
     st.markdown("#### Mengapa model ini yang dipakai")
     st.write(M["model_dipakai"]["alasan"])
@@ -596,6 +700,7 @@ def halaman_evaluasi():
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
     st.pyplot(fig)
+    plt.close(fig)
     st.caption("Turunnya macro-F1 pada fold validasi CV bila satu fitur diacak untuk "
                f"model aktif ({nama_aktif.replace('_', ' ')}): makin panjang, makin penting. "
                "Ini pola dari data, bukan sebab-akibat.")
@@ -606,12 +711,14 @@ def halaman_tentang():
     ui.kepala("Tentang", "Sumber data, metode, dan batasan yang harus disebut saat "
                           "presentasi.")
     st.markdown("#### Sumber data")
-    st.write("Kaggle, Telangana Ground Water Quality Data (Sadiya Zubair), berkas "
-             "water_data 1.xlsx, periode pra-monsun **2018, 2019, dan 2020** di 33 distrik "
-             "Telangana, India (**bukan air sungai Indonesia**). 1.090 baris mentah menjadi "
-             "1.085 baris final setelah lima baris berlabel kotor dibuang. Lisensi CC0 Public "
-             "Domain. Satuan: EC dalam uS/cm, TDS dan kation/anion utama dalam mg/L, CO3 dan "
-             "HCO3 dalam mg/L sebagai CaCO3 (ekivalen 50), RSC dalam meq/L.")
+    st.write("Gabungan dua dataset publik Kaggle (lisensi CC0 Public Domain) dari 33 distrik "
+             "Telangana, India periode **2018, 2019, dan 2020** (**bukan air sungai Indonesia**): "
+             "(1) **Pra-monsun** (*Telangana Ground Water Quality Data*, Sadiya Zubair): 1.090 "
+             "mentah → 1.085 bersih; dan (2) **Pasca-monsun** (*Water Quality Data [Telangana "
+             "Groundwater]*, Siva Priya Garladinne): 1.106 mentah → 1.101 bersih. Total **2.186 "
+             "baris bersih** tanpa duplikat (`data/kualitas_air_telangana_gabungan_final.csv`). "
+             "Satuan: EC dalam uS/cm, TDS dan kation/anion utama dalam mg/L, CO3 dan HCO3 dalam "
+             "mg/L sebagai CaCO3 (ekivalen 50, terverifikasi audit RSC & CBE), RSC dalam meq/L.")
     st.markdown("#### Definisi label")
     st.write("Target tiga kategori (Suitable, Moderately Suitable, Unsuitable) adalah "
              "**pengelompokan buatan kelompok** yang diturunkan dari kelas bawaan USDA/USSL "
@@ -621,28 +728,32 @@ def halaman_tentang():
              "menjadi MR.")
     st.markdown("#### Metode")
     nama_aktif_tentang = M["model_dipakai"]["nama"].replace("_", " ") if M else "belum tersedia"
-    st.write("Pembagian stratified 80/20 sebelum preprocessing (868 data latih, 217 data uji). "
-             "Imputasi median dan scaling berada di dalam pipeline, sehingga tidak ada kebocoran "
-             "dari data uji. Seleksi model dilakukan murni menggunakan 5-fold StratifiedKFold "
-             "Cross-Validation pada data latih dengan prioritas recall kelas Unsuitable lalu "
-             f"macro-F1 (tidak memakai data uji). Model terpilih saat ini: **{nama_aktif_tentang}**.")
+    n_l = AKTIF["n_latih"] if AKTIF else 0
+    n_u = AKTIF["n_uji"] if AKTIF else 0
+    st.write(f"Pembagian stratified 80/20 sebelum preprocessing ({n_l} data latih, {n_u} data uji). "
+             "Imputasi median, scaling, dan batas statistik referensi (p05–p95) dipelajari hanya dari "
+             f"data latih. Seleksi model memakai 5-fold StratifiedKFold CV pada data latih dengan "
+             f"prioritas macro-F1 lalu recall Unsuitable. Model terpilih: **{nama_aktif_tentang}**. "
+             "Dilengkapi uji E2 (tanpa EC/SAR), E3 kronologis (2018–2019 → 2020), dan E4 lintas musim "
+             "(pra ↔ pasca-monsun).")
     st.markdown("#### Keterbatasan")
-    st.write("- Data berasal dari **air tanah Telangana, India** (2018, 2019, dan 2020), "
+    st.write("- Data berasal dari **air tanah Telangana, India** (pra & pasca-monsun 2018–2020), "
              "**bukan air sungai Indonesia**; belum tentu mewakili air irigasi di Indonesia. "
              "Dataset publik Indonesia yang memuat EC dan SAR hanya 58 sampel.\n"
              "- Target tiga kategori adalah **pengelompokan buatan kelompok** atas kelas "
-             "CxSy bawaan, sedangkan CxSy sendiri diturunkan dari EC (kecocokan 99,45%; 6 "
-             "ketidaksesuaian) dan SAR (91,80% terhadap ambang tetap; 89 ketidaksesuaian). "
+             "CxSy bawaan, sedangkan CxSy sendiri diturunkan dari EC (pra 99,45%; pasca 99,64%) "
+             "dan SAR terhadap ambang tetap (pra 91,80%; pasca 94,28%). "
              "Selisih E1 dan E2 mengukur seberapa besar model mereproduksi aturan standar.\n"
-             "- Kelas Unsuitable hanya 105 baris (9,7%), sehingga angka recall kelas itu "
-             "lebih mudah berubah daripada kelas lain.\n"
+             "- Kelas Unsuitable hanya 241 baris (11,0%), lebih kecil dari kelas lain.\n"
              "- Aplikasi tidak mengukur apa pun. Ia hanya menafsirkan angka yang Anda "
              "masukkan.\n"
              "- Ini bukan sertifikasi kelayakan.")
     st.markdown("#### Versi dan tim")
     st.write(f"Model dilatih: {M['dibuat'] if M else 'belum ada'}.")
     st.write("Fitur: " + ", ".join(art["fitur"]) + ".")
-    st.write("Anggota tim: [isi nama dan NPM tiga anggota].")
+    st.write("Anggota tim: Atikah Putri Utami (G1A024027 — Data & Masalah), "
+             "Aulia Afdal Hafidzah (G1A024029 — Model & Evaluasi), "
+             "Ali Akbar Bermano (G1A024041 — Produk, Sistem & Pengguna).")
     st.markdown("#### Catatan penggunaan AI")
     st.write("Bantuan AI dicatat terpisah oleh kelompok pada tabel dokumentasi: tahap, "
              "prompt ringkas, keluaran yang dipakai, dan verifikasi yang dilakukan.")
