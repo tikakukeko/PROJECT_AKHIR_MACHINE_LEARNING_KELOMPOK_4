@@ -2,7 +2,16 @@
 
 Cek kondisi air untuk irigasi.
 
-Project Akhir Machine Learning, Informatika, Fakultas Teknik, Universitas Bengkulu.
+**Project Akhir Machine Learning** — Program Studi Informatika, Fakultas Teknik, Universitas Bengkulu (2026)
+
+### Anggota Kelompok 4
+* **Atikah Putri Utami** (`G1A024027`) — Data & Masalah
+* **Aulia Afdal Hafidzah** (`G1A024029`) — Model & Evaluasi
+* **Ali Akbar Bermano** (`G1A024041`) — Produk, Sistem & Pengguna
+
+**Dosen Pengampu:** Ir. Arie Vatresia, S.T., M.T.I., Ph.D., IPM.
+
+---
 
 Dashboard prototipe yang menilai kelayakan air untuk irigasi tanaman,
 menyebut parameter pemicu, dan menolak menjawab ketika model tidak yakin.
@@ -98,7 +107,7 @@ Dengan prioritas `cv_macro_f1`, **`Random Forest`** terpilih otomatis
 
 ## Struktur
 
-```
+```text
 data/kualitas_air_telangana.csv               data mentah pra-monsun (1.090 baris)
 data/kualitas_air_telangana_final.csv         dataset pra-monsun teraudit (1.085 baris)
 data/telangana_post_monsoon/                  data mentah pasca-monsun (1.106 baris, 3 CSV)
@@ -129,6 +138,9 @@ metrics.json                      semua angka yang ditampilkan aplikasi
 ## Menjalankan
 
 ```bash
+git clone [https://github.com/tikakukeko/PROJECT_AKHIR_MACHINE_LEARNING_KELOMPOK_4.git](https://github.com/tikakukeko/PROJECT_AKHIR_MACHINE_LEARNING_KELOMPOK_4.git)
+cd PROJECT_AKHIR_MACHINE_LEARNING_KELOMPOK_4
+
 python -m venv venv
 venv/bin/pip install -r requirements.txt     # Windows: venv\Scripts\pip
 venv/bin/python -m src.model                 # latih + tulis metrics.json
